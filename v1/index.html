@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controle de gastos (versão 1)</title>
+<link rel="stylesheet" href="fontes/fontes.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#b8f5d0">
+<link rel="icon" href="icones/icone-192.png">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gastos v1">
+<style>
+/* VOICE: ferramenta de bolso, direta, sem susto
+   IDEA: um cofrinho que separa as metas antes de tudo
+   PICTURE: o "ainda pode gastar" enorme no campo menta, sempre no topo
+   COLOUR and TYPE: preto e branco + menta; índigo = Prioridade, âmbar = Intermediário, vermelho só em Dívidas
+   LAYOUT: resumo no topo, abas roláveis, um painel por aba em coluna única */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0c0c);--ink:light-dark(#111,#f2f2f2);--mut:light-dark(#5a5a5a,#a8a8a8);--mint:light-dark(#b8f5d0,#123b25);--mi:light-dark(#0b3a20,#b8f5d0);--line:light-dark(#dcdcdc,#2c2c2c);--soft:light-dark(#f5f5f5,#161616);--neg:light-dark(#a3122b,#ff8a9b);--negbg:light-dark(#fdecef,#2a1015);--p2:light-dark(#3730a3,#b4b0ff);--p1:light-dark(#8a5a00,#ffcf70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:900px;margin:0 auto;padding:0 max(4vw,16px)}
+header.top{background:var(--mint);color:var(--mi)}
+header .wrap{padding-top:22px;padding-bottom:22px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:end}
+h1{font:700 18px/1.2 "Space Grotesk",sans-serif;margin:0 0 14px}
+.lbl{font-size:14px;font-weight:600}
+.big{font:700 clamp(40px,9vw,64px)/1 "Space Grotesk",sans-serif;white-space:nowrap}
+.big.neg{color:var(--neg)}
+.side{display:grid;gap:4px;font-size:14px}
+.side div{display:flex;justify-content:space-between;gap:10px;border-top:1px solid currentColor;padding-top:4px}
+.side b{white-space:nowrap}
+.mes{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:10px}
+.mes input{width:auto;min-height:40px;padding:6px 10px;background:transparent;color:inherit;border-color:currentColor}
+nav{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;padding:14px 12px;color:var(--mut);text-decoration:none;font-weight:600;font-size:15px;border-bottom:3px solid transparent;min-height:44px}
+nav a.on{color:var(--ink);border-color:var(--ink)}
+main .wrap{padding-top:24px;padding-bottom:48px}
+h2{font:700 clamp(26px,5vw,34px)/1.1 "Space Grotesk",sans-serif;margin:0 0 6px}
+h3.sec{font:700 22px/1.2 "Space Grotesk",sans-serif;margin:32px 0 4px}
+.sub{color:var(--mut);margin:0 0 20px;max-width:62ch}
+.note{color:var(--mut);font-size:14px}
+form.add{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;align-items:end;background:var(--soft);padding:14px;margin-bottom:20px}
+label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--mut)}
+input,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);padding:9px 10px;min-height:44px;width:100%;border-radius:0}
+input:focus-visible,select:focus-visible,button:focus-visible,nav a:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+button.x{background:transparent;color:var(--mut);border:0;padding:0 8px;min-width:44px;font-size:20px}
+.list{display:grid;border-top:1px solid var(--line)}
+.item{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;align-items:end;padding:12px 48px 12px 0;border-bottom:1px solid var(--line);position:relative}
+.item .x{position:absolute;top:30px;right:0}
+.item.r1,.item.r2{border-left:4px solid;padding-left:12px;border-radius:0}
+.item.r1{border-left-color:var(--p1)}.item.r2{border-left-color:var(--p2)}
+.item.r1 .nome input{color:var(--p1);font-weight:600}.item.r2 .nome input{color:var(--p2);font-weight:600}
+.cri{font-size:13px;color:var(--mut)}
+.tot{display:flex;justify-content:space-between;gap:12px;font-weight:600;padding:14px 0;font-size:17px}
+.tot b{white-space:nowrap}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border:1px solid currentColor;white-space:nowrap;margin-right:6px}
+.tag.ok{color:var(--mi);background:var(--mint);border-color:transparent}.tag.up{color:var(--bg);background:var(--ink);border-color:var(--ink)}.tag.down{color:var(--mut)}
+.tag.r1{color:var(--p1)}.tag.r2{color:var(--p2)}
+.divida{background:var(--negbg)}.divida .falta{color:var(--neg);font-weight:600}.tot.neg b{color:var(--neg)}
+.bar{height:10px;background:var(--soft);border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:var(--mi);max-width:100%}
+.bar i.up{background:var(--ink)}
+.sw{display:flex;gap:8px;align-items:center;font-size:15px;font-weight:600;color:var(--ink);min-height:44px}
+.sw input{width:22px;min-height:22px;height:22px;accent-color:var(--ink)}
+.card{border:1px solid var(--line);padding:18px;margin-bottom:16px}
+.card h3{font:700 20px/1.2 "Space Grotesk",sans-serif;margin:0 0 4px}
+.card ul{margin:10px 0 0;padding-left:20px}.card li{margin:6px 0}
+.card button{margin-top:12px}
+.hl{font:700 clamp(30px,7vw,44px)/1 "Space Grotesk",sans-serif;margin:10px 0}
+.demo{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border:1px dashed var(--line);padding:10px 14px;margin-bottom:20px;font-size:14px;color:var(--mut)}
+.aviso{background:var(--mint);color:var(--mi);padding:10px 14px;margin-bottom:16px;font-weight:600}
+@media(max-width:600px){header .wrap{grid-template-columns:minmax(0,1fr)}.item{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.item .wide{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div>
+      <h1>Controle de gastos</h1>
+      <div class="lbl">Ainda pode gastar este mês</div>
+      <div class="big" id="livre">—</div>
+      <div class="mes"><span>Mês</span><input type="month" id="mes" aria-label="Mês de referência"></div>
+    </div>
+    <div class="side" id="resumo"></div>
+  </div>
+</header>
+
+<nav aria-label="Abas"><div class="wrap" id="abas"></div></nav>
+
+<main><div class="wrap" id="painel"><p class="note">Carregando o módulo em C…</p></div></main>
+
+<script>
+{
+const WASM = "AGFzbQEAAAABVQ5gAABgAXwBf2AEf39/fwF/YAF/AX9gAn98AX9gAnx8AX9gA398fAF/YAN/f3wBf2AEfHx8fwF/YAV/fHx8fwF/YAABf2AAAXxgAX8BfGADf39/AX8DNTQAAQIDBAMFBgMEBwMICQMICQMKCgoKCgMBAwMDAAsMCwsLCwsLCwsDDAsLCg0NAwMMCwsKBAUBcAEBAQUDAQACBggBfwFBgIkECwfABzEGbWVtb3J5AgAGbGltcGFyAAAPYWRpY2lvbmFyX2dhbmhvAAEMZWRpdGFyX2dhbmhvAAQNcmVtb3Zlcl9nYW5obwAFDmFkaWNpb25hcl9maXhvAAYLZWRpdGFyX2ZpeG8ABwxyZW1vdmVyX2ZpeG8ACA5hZGljaW9uYXJfbWV0YQAJC2VkaXRhcl9tZXRhAAoMcmVtb3Zlcl9tZXRhAAsQYWRpY2lvbmFyX2RpdmlkYQAMDWVkaXRhcl9kaXZpZGEADQ5yZW1vdmVyX2RpdmlkYQAOE2FkaWNpb25hcl9jYXRlZ29yaWEADxBlZGl0YXJfY2F0ZWdvcmlhABARcmVtb3Zlcl9jYXRlZ29yaWEAERFxdWFudGlkYWRlX2dhbmhvcwASEHF1YW50aWRhZGVfZml4b3MAExBxdWFudGlkYWRlX21ldGFzABQScXVhbnRpZGFkZV9kaXZpZGFzABUVcXVhbnRpZGFkZV9jYXRlZ29yaWFzABYTZGVmaW5pcl9yZWdyYV9maXhvcwAXFGRlZmluaXJfZm9sZ2FfbWF4aW1vABgXZGVmaW5pcl9jcml0ZXJpb19kaXZpZGEAGRpkZWZpbmlyX2RpdmlkYXNfc2VtX3JvdHVsbwAaF2RlZmluaXJfcmVzdHJpbmdpcl9jZWRlABsRcmVzdGF1cmFyX3BhZHJvZXMAHA5jYWxjdWxhcl90b3RhbAAdE2NhbGN1bGFyX3ZhbG9yX21ldGEAHhBjYWxjdWxhcl9yZXNlcnZhAB8aY2FsY3VsYXJfcG9yY2VudGFnZW1fbWV0YXMAIA5jYWxjdWxhcl9maXhvcwAhFWNhbGN1bGFyX2ZpeG9zX2dhc3RvcwAiEWNhbGN1bGFyX3BhcmNlbGFzACMZY2FsY3VsYXJfZ2FzdG9fY2F0ZWdvcmlhcwAkE2NhbGN1bGFyX2Rpc3Bvbml2ZWwAJQ5jYWxjdWxhcl9saXZyZQAmEnNpdHVhY2FvX2NhdGVnb3JpYQAnDnN1Z2VyaXJfbWF4aW1vACgVY2FsY3VsYXJfdG90YWxfYWp1c3RlACkTc3VnZXJpcl9wb3JjZW50YWdlbQAqFmNhbGN1bGFyX3JlbWFuZWphbWVudG8AKxB0cmFuc2ZlcmVuY2lhX2RlAC4SdHJhbnNmZXJlbmNpYV9wYXJhAC8TdHJhbnNmZXJlbmNpYV92YWxvcgAwDnNvYnJhX3Jlc3RhbnRlADEOZmFsdGFfcmVzdGFudGUAMg9kaXZpZGFfc3VnZXJpZGEAMwqgLDSnAQBBAEIANwPoiICAAEEAQgA3A/CIgIAAQQBBADYCsIiAgABBAEEANgKkiICAAEEAQQA2AryIgIAAQQBBADYCyIiAgABBAEEANgLUiICAAEEAQQA2AuCIgIAAQQBBADYCzIiAgABBAEEANgLAiICAAEEAQQA2ArSIgIAAQQBBADYCqIiAgABBAEEANgLkiICAAEEAQQA2AtiIgIAAQQBBADYC+IiAgAALXAECf0EAIQECQEGgiICAAEGoiICAAEEAKAKkiICAAEEIEIKAgIAARQ0AQQEhAUEAQQAoAqSIgIAAIgJBAWo2AqSIgIAAQQAoAqCIgIAAIAJBA3RqIAA5AwALIAELjwEBBH9BASEEAkAgASgCACIFIAJKDQACQCAFQQF0QRAgBRsiBiADbBCDgICAACIHDQBBAA8LAkAgAkEBSA0AIAMgAmwhAiAAKAIAIQQgByEFA0AgAkUNASAFIAQtAAA6AAAgAkF/aiECIARBAWohBCAFQQFqIQUMAAsLIAEgBjYCACAAIAc2AgBBASEECyAEC3MBA38CQEEAKAL4iICAACIBDQBBgImEgAAhAUEAQYCJhIAANgL4iICAAAs/AEEQdEGAgHxqIQIgAUEHakF4cSIDIABqIQECQANAIAEgAkGAgARqIgJNDQFBAUAAQX9HDQALQQAPC0EAIAE2AviIgIAAIAMLOgEBf0EAIQICQCAAQQBIDQBBACgCpIiAgAAgAEwNAEEAKAKgiICAACAAQQN0aiABOQMAQQEhAgsgAguAAQEDf0EAIQECQCAAQQBIDQBBACgCpIiAgAAiAiAATA0AIAAgAkF/aiIDIAAgA0obIABrIQFBACgCoIiAgAAgAEEDdGohAANAAkAgAQ0AQQAgAzYCpIiAgABBASEBDAILIAAgAEEIaiICKwMAOQMAIAFBf2ohASACIQAMAAsLIAELZQECf0EAIQICQEGsiICAAEG0iICAAEEAKAKwiICAAEEQEIKAgIAARQ0AQQEhAkEAQQAoArCIgIAAIgNBAWo2ArCIgIAAQQAoAqyIgIAAIANBBHRqIgMgATkDCCADIAA5AwALIAILQwEBf0EAIQMCQCAAQQBIDQBBACgCsIiAgAAgAEwNAEEAKAKsiICAACAAQQR0aiIAIAI5AwggACABOQMAQQEhAwsgAwuQAQEDf0EAIQECQCAAQQBIDQBBACgCsIiAgAAiAiAATA0AIAAgAkF/aiIDIAAgA0obIABrIQFBACgCrIiAgAAgAEEEdGohAANAAkAgAQ0AQQAgAzYCsIiAgABBASEBDAILIABBCGogAEEYaikDADcDACAAIABBEGoiAikDADcDACABQX9qIQEgAiEADAALCyABC3IBAn9BACECAkBBuIiAgABBwIiAgABBACgCvIiAgABBEBCCgICAAEUNAEEAKAK4iICAACIDQQAoAryIgIAAQQR0aiAANgIAQQEhAkEAQQAoAryIgIAAIgBBAWo2AryIgIAAIAMgAEEEdGogATkDCAsgAgtDAQF/QQAhAwJAIABBAEgNAEEAKAK8iICAACAATA0AQQAoAriIgIAAIABBBHRqIgAgAjkDCCAAIAE2AgBBASEDCyADC5ABAQN/QQAhAQJAIABBAEgNAEEAKAK8iICAACICIABMDQAgACACQX9qIgMgACADShsgAGshAUEAKAK4iICAACAAQQR0aiEAA0ACQCABDQBBACADNgK8iICAAEEBIQEMAgsgAEEIaiAAQRhqKQMANwMAIAAgAEEQaiICKQMANwMAIAFBf2ohASACIQAMAAsLIAELeAEBf0EAIQQCQEHEiICAAEHMiICAAEEAKALIiICAAEEgEIKAgIAARQ0AQQAoAsSIgIAAQQAoAsiIgIAAQQV0aiIEIAM2AhggBCACOQMQIAQgATkDCCAEIAA5AwBBASEEQQBBACgCyIiAgABBAWo2AsiIgIAACyAEC1EBAX9BACEFAkAgAEEASA0AQQAoAsiIgIAAIABMDQBBACgCxIiAgAAgAEEFdGoiACAENgIYIAAgAzkDECAAIAI5AwggACABOQMAQQEhBQsgBQuwAQEDf0EAIQECQCAAQQBIDQBBACgCyIiAgAAiAiAATA0AIAAgAkF/aiIDIAAgA0obIABrIQFBACgCxIiAgAAgAEEFdGohAANAAkAgAQ0AQQAgAzYCyIiAgABBASEBDAILIABBGGogAEE4aikDADcDACAAQRBqIABBMGopAwA3AwAgAEEIaiAAQShqKQMANwMAIAAgAEEgaiICKQMANwMAIAFBf2ohASACIQAMAAsLIAELeAEBf0EAIQQCQEHQiICAAEHYiICAAEEAKALUiICAAEEgEIKAgIAARQ0AQQAoAtCIgIAAQQAoAtSIgIAAQQV0aiIEIAM2AhggBCACOQMQIAQgATkDCCAEIAA5AwBBASEEQQBBACgC1IiAgABBAWo2AtSIgIAACyAEC1EBAX9BACEFAkAgAEEASA0AQQAoAtSIgIAAIABMDQBBACgC0IiAgAAgAEEFdGoiACAENgIYIAAgAzkDECAAIAI5AwggACABOQMAQQEhBQsgBQuwAQEDf0EAIQECQCAAQQBIDQBBACgC1IiAgAAiAiAATA0AIAAgAkF/aiIDIAAgA0obIABrIQFBACgC0IiAgAAgAEEFdGohAANAAkAgAQ0AQQAgAzYC1IiAgABBASEBDAILIABBGGogAEE4aikDADcDACAAQRBqIABBMGopAwA3AwAgAEEIaiAAQShqKQMANwMAIAAgAEEgaiICKQMANwMAIAFBf2ohASACIQAMAAsLIAELCwBBACgCpIiAgAALCwBBACgCsIiAgAALCwBBACgCvIiAgAALCwBBACgCyIiAgAALCwBBACgC1IiAgAALIwEBf0EAIQECQCAAQQJLDQBBACAANgKIiICAAEEBIQELIAELKgEBf0EAIQECQCAARAAAAAAAAAAAYw0AQQAgADkDkIiAgABBASEBCyABCyMBAX9BACEBAkAgAEECSw0AQQAgADYCmIiAgABBASEBCyABCxIAQQAgAEEARzYCgIiAgABBAQsSAEEAIABBAEc2ApyIgIAAQQELOQBBAEIANwOQiICAAEEAQQE2AoCIgIAAQQBBADYCiIiAgABBAEEANgKYiICAAEEAQQA2ApyIgIAAC1gCAn8BfEEAKAKkiICAACIAQQAgAEEAShshAEEAKAKgiICAACEBRAAAAAAAAAAAIQIDfAJAIAANACACDwsgAEF/aiEAIAIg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";
+const ABAS = [["ganhos","Ganhos"],["fixos","Gastos fixos"],["dividas","Dívidas"],["gastos","Possíveis gastos"],["metas","Metas"],["estrategias","Estratégias"],["ajustes","Ajustes"]];
+const ROTULOS = [[0,"Sem rótulo"],[1,"Intermediário"],[2,"Prioridade"]];
+const MODOS = [[0,"% dos ganhos"],[1,"Valor (R$)"]];
+const PERIODOS = [["Mensal","Mensal"],["Diário","Diário"],["Momentâneo","Momentâneo"]];
+/* regras das contas; precisa bater com restaurar_padroes() do sistema.c */
+const CONFIG_PADRAO = {regra_fixos:0, folga_maximo:0, criterio_divida:0, dividas_sem_rotulo:1, restringir_cede:0};
+const CRITERIOS = [[0,"a de maior juros"],[1,"a que falta menos para quitar"],[2,"a que falta mais para quitar"]];
+/* rotulo e um numero livre: 0 sem rotulo, 1 intermediario, 2 prioridade, e quanto maior mais prioritario */
+const nomeRot = r => r <= 0 ? "Sem rótulo" : r == 1 ? "Intermediário" : r == 2 ? "Prioridade" : "Prioridade " + r;
+const rc = r => "r" + Math.max(0, Math.min(2, r|0));
+const CHAVE = "controle-gastos-v2", CHAVE_ANTIGA = "controle-gastos-v1";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const brl = v => v.toLocaleString("pt-BR", {style:"currency", currency:"BRL"});
+const n = v => Math.max(0, parseFloat(v) || 0);
+const hoje = new Date();
+const mesAtual = hoje.getFullYear() + "-" + String(hoje.getMonth() + 1).padStart(2, "0");
+const hojeISO = mesAtual + "-" + String(hoje.getDate()).padStart(2, "0");
+const dia = d => mesAtual + "-" + String(d).padStart(2, "0");
+const dataBR = s => s ? s.split("-").reverse().join("/") : "";
+
+function exemplo() {
+  return {
+    v: 2, demo: true,
+    ganhos: [{valor:1200, data:dia(1), descricao:"Pagamento de novembro", criado:dia(1)}, {valor:350, data:dia(3), descricao:"Diária", criado:dia(3)}, {valor:450, data:dia(4), descricao:"Diária", criado:dia(4)}],
+    fixos: [{descricao:"Aluguel", estimado:600, gasto:600, criado:dia(1)}, {descricao:"Academia", estimado:90, gasto:90, criado:dia(1)}, {descricao:"Mercado do mês", estimado:400, gasto:150, criado:dia(1)}],
+    dividas: [{credor:"Cartão de crédito", total:1200, pago:300, parcela:150, juros:12, rotulo:2, criado:dia(1)}, {credor:"Empréstimo de amigo", total:500, pago:0, parcela:100, juros:0, rotulo:0, criado:dia(2)}],
+    categorias: [{nome:"Transporte", minimo:80, maximo:100, gasto:120, rotulo:0, criado:dia(1)}, {nome:"Alimentação", minimo:100, maximo:250, gasto:90, rotulo:2, criado:dia(1)}, {nome:"Extras", minimo:0, maximo:150, gasto:60, rotulo:1, criado:dia(1)}],
+    metas: [{descricao:"Guardar dos ganhos", modo:0, alvo:10, rotulo:2, criado:dia(1)}],
+    objetivos: [{descricao:"Gastar no máximo com transporte", valor:100, periodo:"Mensal", categoria:"Transporte", ativo:true, criado:dia(1)}, {descricao:"Gastar por dia com alimentação", valor:25, periodo:"Diário", categoria:"Alimentação", ativo:true, criado:dia(2)}, {descricao:"Não comprar nada por impulso no fim de semana", valor:0, periodo:"Momentâneo", categoria:"", ativo:false, criado:dia(4)}]
+  };
+}
+function vazio() {
+  const cat = nome => ({nome, minimo:0, maximo:0, gasto:0, rotulo:0, criado:hojeISO});
+  return {v:2, demo:false, ganhos:[], fixos:[], dividas:[], categorias:[cat("Transporte"), cat("Alimentação"), cat("Extras")],
+    metas:[{descricao:"Guardar dos ganhos", modo:0, alvo:10, rotulo:2, criado:hojeISO}], objetivos:[]};
+}
+/* converte os dados da versão anterior sem perder nada */
+function migrar(a) {
+  const cr = x => x.criado || hojeISO;
+  return {v:2, demo:false,
+    ganhos:(a.ganhos||[]).map(g => ({...g, criado:g.criado || g.data || hojeISO})),
+    fixos:(a.fixos||[]).map(f => ({descricao:f.descricao, estimado:n(f.valor), gasto:f.pago ? n(f.valor) : 0, criado:cr(f)})),
+    dividas:(a.dividas||[]).map(d => ({...d, criado:cr(d)})),
+    categorias:(a.categorias||[]).map(k => ({nome:k.nome, minimo:k.minimo, maximo:k.maximo, gasto:k.gasto, rotulo:k.rotulo|0, criado:cr(k)})),
+    metas:[{descricao:"Guardar dos ganhos", modo:0, alvo:n(a.porcentagem ?? 10), rotulo:2, criado:hojeISO}],
+    objetivos:(a.categorias||[]).filter(k => k.meta).map(k => ({descricao:"Gastar no máximo com " + k.nome, valor:n(k.maximo), periodo:"Mensal", categoria:k.nome, ativo:true, criado:hojeISO}))};
+}
+
+let dados;
+try {
+  dados = JSON.parse(localStorage.getItem(CHAVE));
+  if (!dados) { const a = JSON.parse(localStorage.getItem(CHAVE_ANTIGA)); dados = a && !a.demo ? migrar(a) : exemplo(); }
+} catch (e) { dados = exemplo(); }
+dados.config = {...CONFIG_PADRAO, ...(dados.config || {})};
+const salvar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(dados)); } catch (e) {} };
+
+let c = null, mes = mesAtual, aba = "ganhos", aviso = "";
+$("mes").value = mes;
+
+const ganhosDoMes = () => dados.ganhos.map((g, i) => ({...g, i})).filter(g => (g.data || "").startsWith(mes));
+
+/* manda todos os números para o C, que faz as contas */
+function enviarParaC() {
+  const g = dados.config;
+  c.limpar();
+  c.definir_regra_fixos(g.regra_fixos);
+  c.definir_folga_maximo(g.folga_maximo);
+  c.definir_criterio_divida(g.criterio_divida);
+  c.definir_dividas_sem_rotulo(g.dividas_sem_rotulo);
+  c.definir_restringir_cede(g.restringir_cede);
+  ganhosDoMes().forEach(g => c.adicionar_ganho(n(g.valor)));
+  dados.fixos.forEach(f => c.adicionar_fixo(n(f.estimado), n(f.gasto)));
+  dados.dividas.forEach(d => c.adicionar_divida(n(d.parcela), n(d.juros), Math.max(0, n(d.total) - n(d.pago)), d.rotulo|0));
+  dados.categorias.forEach(k => c.adicionar_categoria(n(k.minimo), n(k.maximo), n(k.gasto), k.rotulo|0));
+  dados.metas.forEach(m => c.adicionar_meta(m.modo|0, n(m.alvo)));
+}
+
+function topo() {
+  const livre = c.calcular_livre();
+  $("livre").textContent = brl(livre);
+  $("livre").classList.toggle("neg", livre < 0);
+  $("resumo").innerHTML = [
+    ["Ganhos do mês", c.calcular_total()], ["Metas principais", c.calcular_reserva()],
+    ["Fixos + parcelas", c.calcular_fixos() + c.calcular_parcelas()], ["Já gasto nas categorias", c.calcular_gasto_categorias()]
+  ].map(([t, v]) => `<div><span>${t}</span><b>${brl(v)}</b></div>`).join("");
+}
+
+/* pedaços de formulário reutilizados nas abas */
+const inp = (rot, campo, i, valor, lista, tipo = "number", cls = "") => `<label class="${cls}">${rot}<input type="${tipo}" ${tipo == "number" ? 'inputmode="decimal" min="0" step="0.01"' : ""} data-l="${lista}" data-i="${i}" data-c="${campo}" value="${esc(valor)}"></label>`;
+const sel = (rot, campo, i, valor, lista, opcoes, num = true) => `<label>${rot}<select data-l="${lista}" data-i="${i}" data-c="${campo}" ${num ? 'data-num="1"' : ""}>${opcoes.map(([v, t]) => `<option value="${esc(v)}" ${v == valor ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
+const rot = (i, valor, lista) => `<label title="0 = sem rótulo, 1 = intermediário, 2 = prioridade. Pode usar números maiores: quanto maior, mais prioritário.">Prioridade<input type="number" inputmode="numeric" min="0" step="1" data-l="${lista}" data-i="${i}" data-c="rotulo" data-int="1" value="${valor|0}"></label>`;
+const tagRot = r => r > 0 ? `<span class="tag ${rc(r)}">${nomeRot(r)}</span>` : "";
+const rem = (lista, i) => `<button class="x" data-rem="${lista}" data-i="${i}" aria-label="Remover">×</button>`;
+const criado = x => `<div class="cri wide">Criado em ${dataBR(x.criado)}</div>`;
+const demo = () => dados.demo ? `<div class="demo"><span>Estes são dados de exemplo.</span><button class="ghost" id="zerar">Começar com os meus dados</button></div>` : "";
+const numIn = (nome, rotulo, extra = "") => `<label>${rotulo}<input name="${nome}" type="number" inputmode="decimal" min="0" step="0.01" ${extra}></label>`;
+
+const telas = {
+  ganhos() {
+    const lista = ganhosDoMes().sort((a, b) => a.data < b.data ? 1 : -1);
+    return `<h2>Ganhos</h2><p class="sub">Lance cada valor que entrou, um por um ou o total do dia. O sistema soma tudo sozinho.</p>${demo()}
+    <form class="add" data-add="ganhos">${numIn("valor","Valor (R$)","required")}<label>Data<input name="data" type="date" value="${mes == mesAtual ? hojeISO : mes + "-01"}" required></label><label>Descrição<input name="descricao" placeholder="Ex.: diária"></label><button>Adicionar</button></form>
+    <div class="list">${lista.map(g => `<div class="item">${inp("Valor","valor",g.i,g.valor,"ganhos")}${inp("Data","data",g.i,g.data,"ganhos","date")}${inp("Descrição","descricao",g.i,g.descricao,"ganhos","text","wide")}${rem("ganhos",g.i)}${criado(g)}</div>`).join("") || `<p class="note">Nenhum ganho lançado neste mês.</p>`}</div>
+    <div class="tot"><span>Total do mês (${lista.length} lançamentos)</span><b>${brl(c.calcular_total())}</b></div>`;
+  },
+  fixos() {
+    return `<h2>Gastos fixos</h2><p class="sub">Compromissos que você escolhe manter todo mês, como academia e assinaturas. Coloque quanto estima gastar e vá atualizando quanto já gastou.</p>${demo()}
+    <form class="add" data-add="fixos"><label>Descrição<input name="descricao" required placeholder="Ex.: academia"></label>${numIn("estimado","Estimado no mês","required")}<button>Adicionar</button></form>
+    <div class="list">${dados.fixos.map((f, i) => { const r = n(f.estimado) - n(f.gasto);
+      return `<div class="item">${inp("Descrição","descricao",i,f.descricao,"fixos","text","wide")}${inp("Estimado no mês","estimado",i,f.estimado,"fixos")}${inp("Já gastei","gasto",i,f.gasto,"fixos")}<div class="note wide">${r >= 0 ? "Ainda cabem " + brl(r) + " neste mês" : "Passou " + brl(-r) + " do estimado"}</div>${rem("fixos",i)}${criado(f)}</div>`; }).join("") || `<p class="note">Nenhum gasto fixo cadastrado.</p>`}</div>
+    <div class="tot"><span>Já gasto / reservado para fixos</span><b>${brl(c.calcular_fixos_gastos())} / ${brl(c.calcular_fixos())}</b></div>`;
+  },
+  dividas() {
+    return `<h2>Dívidas</h2><p class="sub">Dê prioridade maior às que você quer quitar primeiro. A sobra do mês vai para a de prioridade mais alta; entre as de mesma prioridade, ${CRITERIOS[dados.config.criterio_divida][1]} (mude em Ajustes).</p>${demo()}
+    <form class="add" data-add="dividas"><label>Credor<input name="credor" required placeholder="Ex.: cartão"></label>${numIn("total","Valor total","required")}${numIn("parcela","Parcela","required")}<button>Adicionar</button></form>
+    <div class="list">${dados.dividas.map((d, i) => `<div class="item divida ${rc(d.rotulo)}">${inp("Credor","credor",i,d.credor,"dividas","text","wide nome")}${inp("Valor total","total",i,d.total,"dividas")}${inp("Já pago","pago",i,d.pago,"dividas")}${inp("Parcela","parcela",i,d.parcela,"dividas")}${inp("Juros % ao mês","juros",i,d.juros,"dividas")}${rot(i,d.rotulo,"dividas")}${rem("dividas",i)}<div class="wide">${tagRot(d.rotulo|0)}<span class="falta">Falta pagar ${brl(Math.max(0, n(d.total) - n(d.pago)))}</span></div>${criado(d)}</div>`).join("") || `<p class="note">Nenhuma dívida cadastrada.</p>`}</div>
+    <div class="tot neg"><span>Parcelas do mês</span><b>${brl(c.calcular_parcelas())}</b></div>`;
+  },
+  gastos() {
+    const sit = i => [`<span class="tag down">Abaixo do mínimo</span>`, `<span class="tag ok">Dentro da faixa</span>`, `<span class="tag up">Passou do máximo</span>`][c.situacao_categoria(i) + 1];
+    return `<h2>Possíveis gastos</h2><p class="sub">Categorias que se repetem no seu mês. Edite os nomes, crie outras e defina um mínimo e um máximo para cada uma.</p>${demo()}
+    <form class="add" data-add="categorias"><label>Nova categoria<input name="nome" required placeholder="Ex.: lazer"></label>${numIn("minimo","Mínimo")}${numIn("maximo","Máximo")}<button>Criar</button></form>
+    <div class="list">${dados.categorias.map((k, i) => `<div class="item ${rc(k.rotulo)}">${inp("Categoria","nome",i,k.nome,"categorias","text","wide nome")}${inp("Mínimo","minimo",i,k.minimo,"categorias")}${inp("Máximo","maximo",i,k.maximo,"categorias")}${inp("Já gastei","gasto",i,k.gasto,"categorias")}${rot(i,k.rotulo,"categorias")}${rem("categorias",i)}<div class="wide">${tagRot(k.rotulo|0)}${sit(i)}</div>${criado(k)}</div>`).join("") || `<p class="note">Nenhuma categoria. Crie a primeira acima.</p>`}</div>
+    <div class="tot"><span>Total gasto nas categorias</span><b>${brl(c.calcular_gasto_categorias())}</b></div>`;
+  },
+  metas() {
+    const cats = [["","Nenhuma"], ...dados.categorias.map(k => [k.nome, k.nome])];
+    return `${aviso ? `<div class="aviso">${esc(aviso)}</div>` : ""}<h2>Metas principais</h2><p class="sub">Metas do mês. Podem ser uma porcentagem do que entrou ou um valor, como guardar ou investir. Elas saem do dinheiro antes de tudo.</p>${demo()}
+    <form class="add" data-add="metas"><label>Nova meta<input name="descricao" required placeholder="Ex.: investir"></label><label>Tipo<select name="modo"><option value="0">% dos ganhos</option><option value="1">Valor (R$)</option></select></label>${numIn("alvo","Quanto","required")}<button>Criar</button></form>
+    <div class="list">${dados.metas.map((m, i) => `<div class="item ${rc(m.rotulo)}">${inp("Meta","descricao",i,m.descricao,"metas","text","wide nome")}${sel("Tipo","modo",i,m.modo,"metas",MODOS)}${inp(m.modo == 0 ? "Porcentagem" : "Valor (R$)","alvo",i,m.alvo,"metas")}${rot(i,m.rotulo,"metas")}${rem("metas",i)}<div class="wide">${tagRot(m.rotulo|0)}<b>${brl(c.calcular_valor_meta(i))} este mês</b></div>${criado(m)}</div>`).join("") || `<p class="note">Nenhuma meta principal. Crie uma acima ou escolha uma estratégia.</p>`}</div>
+    <div class="tot"><span>Total das metas principais</span><b>${brl(c.calcular_reserva())}</b></div>
+
+    <h3 class="sec">Objetivos</h3><p class="sub">Objetivos menores, que podem ser mensais, diários ou momentâneos. Ligue a uma categoria para acompanhar o progresso e ative os que quiser seguir.</p>
+    <form class="add" data-add="objetivos"><label>Novo objetivo<input name="descricao" required placeholder="Ex.: gastar pouco com lanche"></label>${numIn("valor","Valor (R$)",'placeholder="Vazio = máximo da categoria"')}<label>Período<select name="periodo">${PERIODOS.map(([v]) => `<option>${v}</option>`).join("")}</select></label><label>Categoria<select name="categoria">${cats.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join("")}</select></label><button>Criar</button></form>
+    <div class="list">${dados.objetivos.map((o, i) => `<div class="item">${inp("Objetivo","descricao",i,o.descricao,"objetivos","text","wide")}${inp("Valor (R$)","valor",i,o.valor,"objetivos")}${sel("Período","periodo",i,o.periodo,"objetivos",PERIODOS,false)}${sel("Categoria","categoria",i,o.categoria,"objetivos",cats,false)}<label class="sw wide"><input type="checkbox" data-l="objetivos" data-i="${i}" data-c="ativo" ${o.ativo ? "checked" : ""}>Ativo</label>${rem("objetivos",i)}${o.ativo ? progresso(o) : ""}${criado(o)}</div>`).join("") || `<p class="note">Nenhum objetivo ainda.</p>`}</div>`;
+  },
+  ajustes() {
+    const g = dados.config;
+    const opt = (campo, valor, opcoes) => `<select data-cfg="${campo}">${opcoes.map(([v, t]) => `<option value="${v}" ${v == valor ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>`;
+    return `<h2>Ajustes</h2><p class="sub">As regras que o sistema usa nas contas e nas estratégias. Mude o que quiser; "Restaurar padrões" volta tudo como era.</p>
+    <div class="card"><h3>Gastos fixos</h3><label>Quanto cada gasto fixo conta no mês${opt("regra_fixos", g.regra_fixos, [[0,"O maior entre o estimado e o que já gastei"],[1,"Sempre o estimado"],[2,"Sempre o que já gastei"]])}</label></div>
+    <div class="card"><h3>Estratégia 1: ajustar gastos</h3><label>Folga ao sugerir o novo máximo (%)<input type="number" inputmode="decimal" min="0" step="1" data-cfg="folga_maximo" value="${g.folga_maximo}"></label><p class="note">Com 10%, uma categoria em que você gastou ${brl(100)} recebe a sugestão de máximo ${brl(110)}.</p></div>
+    <div class="card"><h3>Dívidas</h3><label>Entre dívidas da mesma prioridade, sugerir${opt("criterio_divida", g.criterio_divida, CRITERIOS)}</label>
+      <label class="sw"><input type="checkbox" data-cfg="dividas_sem_rotulo" ${g.dividas_sem_rotulo ? "checked" : ""}>Dívidas sem rótulo também podem ser sugeridas (por último)</label></div>
+    <div class="card"><h3>Estratégia 3: remanejar</h3><label class="sw"><input type="checkbox" data-cfg="restringir_cede" ${g.restringir_cede ? "checked" : ""}>Só tirar dinheiro de categorias com prioridade menor ou igual à que recebe</label></div>
+    <button class="ghost" id="padroes">Restaurar padrões</button>
+    <h3 class="sec">Backup dos seus dados</h3><p class="sub">Seus dados ficam só neste aparelho. Ninguém mais tem acesso, nem quem criou o app. Para trocar de versão ou de aparelho, exporte um backup aqui e importe na versão nova.</p>
+    <div class="card"><button id="exportar">Exportar backup</button> <button class="ghost" id="importar">Importar backup</button><input type="file" id="arquivo-backup" accept=".json,application/json" hidden></div>
+    <h3 class="sec">Instalar no aparelho</h3>
+    <div class="card"><p>No Android e no computador: use o botão abaixo ou o menu do navegador, em "Instalar app".</p><p>No iPhone: abra no Safari, toque em Compartilhar e depois em "Adicionar à Tela de Início".</p>${instalar ? `<button id="instalar">Instalar app</button>` : ""}</div>
+    <p class="note">Versão 1</p>`;
+  },
+  estrategias() {
+    const nome = i => esc(dados.categorias[i].nome);
+    const ajustes = dados.categorias.map((k, i) => ({i, novo: c.sugerir_maximo(i), max: n(k.maximo)})).filter(a => a.novo < a.max);
+    const passou = dados.categorias.map((k, i) => i).filter(i => c.situacao_categoria(i) == 1);
+    const pct = Math.floor(c.sugerir_porcentagem()), atual = c.calcular_porcentagem_metas(), extra = pct - atual;
+    const {transf, sobra, d} = remanejamento(), falta = c.falta_restante();
+    return `<h2>Estratégias</h2><p class="sub">Três sugestões calculadas com os seus ganhos, gastos fixos, dívidas e categorias. Escolha uma e ela vira uma nova meta principal.</p>${demo()}
+    <div class="card"><h3>1. Ajustar gastos</h3><p class="note">Categorias em que você está gastando menos que o máximo. Baixar o máximo libera dinheiro para guardar.</p>
+      ${ajustes.length ? `<ul>${ajustes.map(a => `<li>${nome(a.i)}: baixar o máximo de ${brl(a.max)} para ${brl(a.novo)} (libera ${brl(a.max - a.novo)})</li>`).join("")}</ul><button data-est="1">Escolher: ajustar e guardar ${brl(c.calcular_total_ajuste())}</button>` : `<p>Nenhuma categoria com folga agora.</p>`}
+      ${passou.length ? `<p>Passaram do máximo: ${passou.map(nome).join(", ")}. Veja a sugestão 3.</p>` : ""}</div>
+    <div class="card"><h3>2. Melhor porcentagem para guardar</h3><p class="note">Ganhos menos gastos fixos, parcelas, metas em valor e o mínimo de cada categoria (ou o que já gastou nela, se for mais).</p>
+      <div class="hl">${pct}%</div><p>Dá para guardar até ${brl(c.calcular_total() * pct / 100)} este mês. Suas metas em porcentagem somam ${atual}%.</p>
+      ${extra > 0 ? `<button data-est="2">Escolher: guardar mais ${extra}%</button>` : `<p>Suas metas já estão no limite.</p>`}</div>
+    <div class="card"><h3>3. Remanejar entre categorias</h3><p class="note">A sobra de uma categoria cobre outra que passou do máximo, começando pelas de prioridade mais alta.</p>
+      ${transf.length ? `<ul>${transf.map(([de, para, v]) => `<li>Tirar ${brl(v)} de ${nome(de)} e passar para ${nome(para)}</li>`).join("")}</ul>` : `<p>Nenhuma categoria passou do máximo.</p>`}
+      ${falta > 0.004 ? `<p class="falta">Ainda faltam ${brl(falta)} que as outras categorias não conseguem cobrir.</p>` : ""}
+      ${sobra > 0 ? `<p>Depois disso ainda sobram ${brl(sobra)} nas categorias. ${d >= 0 ? `Sugestão: adiantar a dívida <b>${esc(dados.dividas[d].credor)}</b> (${nomeRot(dados.dividas[d].rotulo|0).toLowerCase()}, ${CRITERIOS[dados.config.criterio_divida][1]}).` : "Sugestão: guardar esse valor."}</p>` : ""}
+      ${transf.length || sobra > 0 ? `<button data-est="3">Escolher: remanejar${sobra > 0 ? (d >= 0 ? " e adiantar a dívida" : " e guardar a sobra") : ""}</button>` : ""}</div>`;
+  }
+};
+
+function progresso(o) {
+  const k = dados.categorias.find(x => x.nome == o.categoria);
+  if (!k || o.periodo == "Momentâneo" || !n(o.valor)) return `<div class="note wide">${o.periodo == "Momentâneo" ? "Objetivo do momento: marque como inativo quando cumprir." : "Ligue a uma categoria e coloque um valor para acompanhar."}</div>`;
+  const diaMes = mes == mesAtual ? hoje.getDate() : new Date(+mes.slice(0, 4), +mes.slice(5), 0).getDate();
+  const gasto = o.periodo == "Diário" ? n(k.gasto) / diaMes : n(k.gasto), alvo = n(o.valor), p = gasto / alvo * 100;
+  return `<div class="wide"><div class="bar"><i class="${p > 100 ? "up" : ""}" style="width:${Math.min(100, p).toFixed(0)}%"></i></div><span class="note">${o.periodo == "Diário" ? "Média de " + brl(gasto) + " por dia" : brl(gasto) + " gastos"} de ${brl(alvo)}${p > 100 ? ": passou do objetivo" : ""}</span></div>`;
+}
+
+function remanejamento() {
+  const qtd = c.calcular_remanejamento(), transf = [];
+  for (let k = 0; k < qtd; k++) transf.push([c.transferencia_de(k), c.transferencia_para(k), c.transferencia_valor(k)]);
+  return {transf, sobra: c.sobra_restante(), d: c.divida_sugerida()};
+}
+
+/* quando a pessoa escolhe uma estratégia, ela vira meta principal */
+function escolher(qual) {
+  const nova = (descricao, modo, alvo) => dados.metas.push({descricao, modo, alvo: Math.round(alvo * 100) / 100, rotulo: 1, criado: hojeISO});
+  if (qual == 1) {
+    const total = c.calcular_total_ajuste();
+    dados.categorias.forEach((k, i) => { k.maximo = c.sugerir_maximo(i); });
+    nova("Guardar o que liberei ajustando as categorias", 1, total);
+  }
+  if (qual == 2) nova("Guardar mais (sugestão do sistema)", 0, Math.floor(c.sugerir_porcentagem()) - c.calcular_porcentagem_metas());
+  if (qual == 3) {
+    const {transf, sobra, d} = remanejamento();
+    transf.forEach(([de, para, v]) => { dados.categorias[de].maximo = n(dados.categorias[de].maximo) - v; dados.categorias[para].maximo = n(dados.categorias[para].maximo) + v; });
+    if (sobra > 0) nova(d >= 0 ? "Adiantar a dívida " + dados.dividas[d].credor : "Guardar a sobra das categorias", 1, sobra);
+  }
+  aviso = "Estratégia escolhida: ela virou uma meta principal (Intermediário). Edite ou apague quando quiser.";
+  salvar();
+  location.hash = "metas";
+}
+
+function render() {
+  if (!c) return;
+  enviarParaC();
+  topo();
+  $("abas").innerHTML = ABAS.map(([id, t]) => `<a href="#${id}" class="${id == aba ? "on" : ""}" ${id == aba ? 'aria-current="page"' : ""}>${t}</a>`).join("");
+  $("painel").innerHTML = telas[aba]();
+}
+
+/* edição direta nos campos */
+$("painel").addEventListener("change", e => {
+  const t = e.target, l = t.dataset.l, campo = t.dataset.c;
+  if (t.dataset.cfg) {
+    const k = t.dataset.cfg;
+    dados.config[k] = t.type == "checkbox" ? (t.checked ? 1 : 0) : k == "folga_maximo" ? n(t.value) : +t.value;
+    salvar(); render(); return;
+  }
+  if (!l) return;
+  const v = t.type == "checkbox" ? t.checked : t.dataset.int ? Math.floor(n(t.value)) : t.type == "number" ? n(t.value) : t.dataset.num ? +t.value : t.value;
+  const item = dados[l][+t.dataset.i];
+  if (l == "categorias" && campo == "nome") dados.objetivos.forEach(o => { if (o.categoria == item.nome) o.categoria = v; });
+  item[campo] = v;
+  salvar(); render();
+});
+$("painel").addEventListener("click", e => {
+  const t = e.target.closest("button");
+  if (!t) return;
+  if (t.dataset.rem) { dados[t.dataset.rem].splice(+t.dataset.i, 1); salvar(); render(); }
+  if (t.id == "zerar") { dados = {...vazio(), config: dados.config}; salvar(); render(); }
+  if (t.id == "padroes") { dados.config = {...CONFIG_PADRAO}; salvar(); render(); }
+  if (t.id == "exportar") exportarBackup();
+  if (t.id == "importar") $("arquivo-backup").click();
+  if (t.id == "instalar" && instalar) { instalar.prompt(); instalar = null; render(); }
+  if (t.dataset.est) escolher(+t.dataset.est);
+});
+$("painel").addEventListener("submit", e => {
+  const f = e.target, l = f.dataset.add;
+  if (!l) return;
+  e.preventDefault();
+  const v = Object.fromEntries(new FormData(f)), criado = hojeISO;
+  if (l == "ganhos") dados.ganhos.push({valor:n(v.valor), data:v.data, descricao:v.descricao, criado});
+  if (l == "fixos") dados.fixos.push({descricao:v.descricao, estimado:n(v.estimado), gasto:0, criado});
+  if (l == "dividas") dados.dividas.push({credor:v.credor, total:n(v.total), pago:0, parcela:n(v.parcela), juros:0, rotulo:0, criado});
+  if (l == "categorias") dados.categorias.push({nome:v.nome, minimo:n(v.minimo), maximo:n(v.maximo), gasto:0, rotulo:0, criado});
+  if (l == "metas") dados.metas.push({descricao:v.descricao, modo:+v.modo, alvo:n(v.alvo), rotulo:0, criado});
+  if (l == "objetivos") {
+    const k = dados.categorias.find(x => x.nome == v.categoria);
+    dados.objetivos.push({descricao:v.descricao, valor: v.valor !== "" ? n(v.valor) : (k ? n(k.maximo) : 0), periodo:v.periodo, categoria:v.categoria, ativo:true, criado});
+  }
+  salvar(); render();
+});
+$("mes").addEventListener("change", e => { mes = e.target.value || mesAtual; render(); });
+
+function lerAba() { const h = location.hash.slice(1); aba = ABAS.some(a => a[0] == h) ? h : "ganhos"; render(); aviso = ""; }
+window.addEventListener("hashchange", () => { lerAba(); window.scrollTo(0, 0); });
+
+/* VERSÃO RESERVA: as mesmas funções do sistema.c, escritas em JavaScript.
+   Só é usada quando o navegador não roda WebAssembly (ex.: visualizador
+   embutido do WhatsApp). Qualquer mudança no sistema.c precisa ser
+   repetida aqui. */
+function versaoReserva() {
+  const SEM_ROTULO = 0, META_PORCENTAGEM = 0, META_VALOR = 1;
+  const cfg = {...CONFIG_PADRAO};
+  let ganhos = [], fixos = [], metas = [], dividas = [], categorias = [], transferencias = [], sobra_final = 0, falta_final = 0;
+  const existe = (lista, i) => i >= 0 && i < lista.length;
+  const r = {};
+  r.limpar = () => { ganhos = []; fixos = []; metas = []; dividas = []; categorias = []; transferencias = []; sobra_final = 0; falta_final = 0; };
+  /* sem limite de itens, como no sistema.c */
+  r.adicionar_ganho = valor => (ganhos.push(valor), 1);
+  r.adicionar_fixo = (estimado, gasto) => (fixos.push({estimado, gasto}), 1);
+  r.adicionar_meta = (modo, alvo) => (metas.push({modo, alvo}), 1);
+  r.adicionar_divida = (parcela, juros, restante, rotulo) => (dividas.push({parcela, juros, restante, rotulo}), 1);
+  r.adicionar_categoria = (minimo, maximo, gasto, rotulo) => (categorias.push({minimo, maximo, gasto, rotulo}), 1);
+  /* configuracoes */
+  r.definir_regra_fixos = v => (v >= 0 && v <= 2) ? (cfg.regra_fixos = v, 1) : 0;
+  r.definir_folga_maximo = v => v >= 0 ? (cfg.folga_maximo = v, 1) : 0;
+  r.definir_criterio_divida = v => (v >= 0 && v <= 2) ? (cfg.criterio_divida = v, 1) : 0;
+  r.definir_dividas_sem_rotulo = v => (cfg.dividas_sem_rotulo = v ? 1 : 0, 1);
+  r.definir_restringir_cede = v => (cfg.restringir_cede = v ? 1 : 0, 1);
+  r.restaurar_padroes = () => Object.assign(cfg, CONFIG_PADRAO);
+  /* calculos */
+  r.calcular_total = () => { let total = 0; for (const g of ganhos) total += g; return total; };
+  r.calcular_valor_meta = i => !existe(metas, i) ? 0 : metas[i].modo == META_PORCENTAGEM ? r.calcular_total() * metas[i].alvo / 100 : metas[i].alvo;
+  r.calcular_reserva = () => { let soma = 0; for (let i = 0; i < metas.length; i++) soma += r.calcular_valor_meta(i); return soma; };
+  r.calcular_porcentagem_metas = () => { let soma = 0; for (const m of metas) if (m.modo == META_PORCENTAGEM) soma += m.alvo; return soma; };
+  const valorFixo = f => cfg.regra_fixos == 1 ? f.estimado : cfg.regra_fixos == 2 ? f.gasto : (f.gasto > f.estimado ? f.gasto : f.estimado);
+  r.calcular_fixos = () => { let soma = 0; for (const f of fixos) soma += valorFixo(f); return soma; };
+  r.calcular_fixos_gastos = () => { let soma = 0; for (const f of fixos) soma += f.gasto; return soma; };
+  r.calcular_parcelas = () => { let soma = 0; for (const d of dividas) if (d.restante > 0) soma += d.parcela; return soma; };
+  r.calcular_gasto_categorias = () => { let soma = 0; for (const k of categorias) soma += k.gasto; return soma; };
+  r.calcular_disponivel = () => r.calcular_total() - r.calcular_reserva() - r.calcular_fixos() - r.calcular_parcelas();
+  r.calcular_livre = () => r.calcular_disponivel() - r.calcular_gasto_categorias();
+  r.situacao_categoria = i => !existe(categorias, i) ? -2 : categorias[i].gasto > categorias[i].maximo ? 1 : categorias[i].gasto < categorias[i].minimo ? -1 : 0;
+  r.sugerir_maximo = i => {
+    if (!existe(categorias, i)) return 0;
+    const k = categorias[i];
+    if (k.gasto >= k.maximo) return k.maximo;
+    let novo = k.gasto * (1 + cfg.folga_maximo / 100);
+    if (novo > k.maximo) novo = k.maximo;
+    if (novo < k.minimo) novo = k.minimo;
+    return novo;
+  };
+  r.calcular_total_ajuste = () => { let soma = 0; for (let i = 0; i < categorias.length; i++) soma += categorias[i].maximo - r.sugerir_maximo(i); return soma; };
+  r.sugerir_porcentagem = () => {
+    const total = r.calcular_total();
+    let minimos = 0, metas_valor = 0;
+    if (total <= 0) return 0;
+    for (const m of metas) if (m.modo == META_VALOR) metas_valor += m.alvo;
+    for (const k of categorias) minimos += k.gasto > k.minimo ? k.gasto : k.minimo;
+    const sobra = total - r.calcular_fixos() - r.calcular_parcelas() - metas_valor - minimos;
+    return sobra < 0 ? 0 : sobra / total * 100;
+  };
+  /* rotulos livres: recebe primeiro quem tem rotulo maior, cede primeiro quem tem rotulo menor */
+  r.calcular_remanejamento = () => {
+    const falta = categorias.map(k => k.gasto > k.maximo ? k.gasto - k.maximo : 0);
+    const sobra = categorias.map(k => k.gasto > k.maximo ? 0 : k.maximo - k.gasto);
+    const niveis = [...new Set(categorias.map(k => k.rotulo))].sort((a, b) => a - b);
+    transferencias = []; sobra_final = 0; falta_final = 0;
+    for (const nivel_recebe of [...niveis].reverse())
+      for (let i = 0; i < categorias.length; i++) {
+        if (categorias[i].rotulo != nivel_recebe || falta[i] <= 0) continue;
+        for (const nivel_cede of niveis) {
+          if (cfg.restringir_cede && nivel_cede > nivel_recebe) break;
+          for (let j = 0; j < categorias.length; j++) {
+            if (j == i || categorias[j].rotulo != nivel_cede) continue;
+            if (sobra[j] <= 0 || falta[i] <= 0) continue;
+            const valor = Math.min(falta[i], sobra[j]);
+            transferencias.push({de: j, para: i, valor});
+            falta[i] -= valor; sobra[j] -= valor;
+          }
+        }
+      }
+    for (const s of sobra) sobra_final += s;
+    for (const f of falta) falta_final += f;
+    return transferencias.length;
+  };
+  r.transferencia_de = k => existe(transferencias, k) ? transferencias[k].de : -1;
+  r.transferencia_para = k => existe(transferencias, k) ? transferencias[k].para : -1;
+  r.transferencia_valor = k => existe(transferencias, k) ? transferencias[k].valor : 0;
+  r.sobra_restante = () => sobra_final;
+  r.falta_restante = () => falta_final;
+  const melhor = (a, b) => cfg.criterio_divida == 1 ? a.restante < b.restante : cfg.criterio_divida == 2 ? a.restante > b.restante : a.juros > b.juros;
+  r.divida_sugerida = () => {
+    let escolhida = -1;
+    for (let i = 0; i < dividas.length; i++) {
+      const d = dividas[i];
+      if (d.restante <= 0) continue;
+      if (d.rotulo <= SEM_ROTULO && !cfg.dividas_sem_rotulo) continue;
+      const e = dividas[escolhida];
+      if (escolhida == -1 || d.rotulo > e.rotulo || (d.rotulo == e.rotulo && melhor(d, e))) escolhida = i;
+    }
+    return escolhida;
+  };
+  return r;
+}
+
+/* backup: um arquivo .json que a pessoa guarda e leva para outra versao */
+const VERSAO = "1";
+function exportarBackup() {
+  const blob = new Blob([JSON.stringify({...dados, app: "controle-gastos", versao_app: VERSAO}, null, 2)], {type: "application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "controle-gastos-backup-" + hojeISO + ".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+$("painel").addEventListener("change", async e => {
+  if (e.target.id != "arquivo-backup" || !e.target.files[0]) return;
+  try {
+    const novo = JSON.parse(await e.target.files[0].text());
+    if (!novo || !Array.isArray(novo.ganhos) || !Array.isArray(novo.categorias)) throw 0;
+    if (!confirm("Substituir os dados deste aparelho pelos do backup?")) return;
+    delete novo.app; delete novo.versao_app;
+    dados = {...vazio(), ...novo, demo: false};
+    dados.config = {...CONFIG_PADRAO, ...(dados.config || {})};
+    salvar(); aviso = ""; location.hash = "ganhos"; render();
+    alert("Backup importado.");
+  } catch (err) { alert("Esse arquivo não parece ser um backup do Controle de gastos."); }
+});
+
+/* instalacao (Android e computador mostram o pedido; iPhone e pelo Safari) */
+let instalar = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); instalar = e; if (aba == "ajustes") render(); });
+if ("serviceWorker" in navigator && location.protocol != "file:") navigator.serviceWorker.register("sw.js");
+
+function iniciar(modulo) { c = modulo; lerAba(); }
+try {
+  const bytes = Uint8Array.from(atob(WASM), ch => ch.charCodeAt(0));
+  WebAssembly.instantiate(bytes).then(({instance}) => iniciar(instance.exports)).catch(() => iniciar(versaoReserva()));
+} catch (e) { iniciar(versaoReserva()); }
+}
+</script>
+</body>
+</html>
