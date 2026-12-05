@@ -74,6 +74,15 @@ button.x{background:transparent;color:var(--mut);border:0;padding:0 8px;min-widt
 .hl{font:700 clamp(30px,7vw,44px)/1 "Space Grotesk",sans-serif;margin:10px 0}
 .demo{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border:1px dashed var(--line);padding:10px 14px;margin-bottom:20px;font-size:14px;color:var(--mut)}
 .aviso{background:var(--mint);color:var(--mi);padding:10px 14px;margin-bottom:16px;font-weight:600}
+/* tutorial: um balão por aba */
+.tut-fundo{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50}
+body.tut nav{z-index:60}
+nav a.tut-alvo{color:var(--ink);background:var(--mint);outline:3px solid var(--mi);outline-offset:-3px}
+.tut-balao{position:fixed;z-index:70;left:max(4vw,16px);right:max(4vw,16px);max-width:420px;background:var(--bg);color:var(--ink);border:2px solid var(--ink);padding:16px 16px 12px;box-shadow:0 8px 28px rgba(0,0,0,.3)}
+.tut-balao::before{content:"";position:absolute;top:-10px;left:var(--seta,40px);width:16px;height:16px;background:var(--bg);border-left:2px solid var(--ink);border-top:2px solid var(--ink);transform:translateX(-50%) rotate(45deg)}
+.tut-balao p{margin:0 0 12px;font-size:16px}
+.tut-balao .tut-passo{font-size:13px;color:var(--mut);margin-bottom:6px}
+.tut-balao .tut-botoes{display:flex;justify-content:space-between;gap:8px;align-items:center}
 @media(max-width:600px){header .wrap{grid-template-columns:minmax(0,1fr)}.item{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.item .wide{grid-column:1/-1}}
 </style>
 </head>
@@ -243,6 +252,7 @@ const telas = {
     <div class="card"><h3>Dívidas</h3><label>Entre dívidas do mesmo rótulo, sugerir${opt("criterio_divida", g.criterio_divida, CRITERIOS)}</label>
       <label class="sw"><input type="checkbox" data-cfg="dividas_sem_rotulo" ${g.dividas_sem_rotulo ? "checked" : ""}>Dívidas sem rótulo também podem ser sugeridas (por último)</label></div>
     <div class="card"><h3>Estratégia 3: remanejar</h3><label class="sw"><input type="checkbox" data-cfg="restringir_cede" ${g.restringir_cede ? "checked" : ""}>Só tirar dinheiro de categorias com rótulo igual ou mais baixo que o da que recebe (Sem rótulo &lt; Intermediário &lt; Prioridade)</label></div>
+    <button class="ghost" id="tutorial">Ver o tutorial de novo</button>
     <button class="ghost" id="padroes">Restaurar padrões</button>
     <h3 class="sec">Backup dos seus dados</h3><p class="sub">Seus dados ficam só neste aparelho. Ninguém mais tem acesso, nem quem criou o app. Para trocar de versão ou de aparelho, exporte um backup aqui e importe na versão nova.</p>
     <div class="card"><button id="exportar">Exportar backup</button> <button class="ghost" id="importar">Importar backup</button><input type="file" id="arquivo-backup" accept=".json,application/json" hidden></div>
@@ -331,6 +341,7 @@ $("painel").addEventListener("click", e => {
   const t = e.target.closest("button");
   if (!t) return;
   if (t.dataset.rem) { dados[t.dataset.rem].splice(+t.dataset.i, 1); salvar(); render(); }
+  if (t.id == "tutorial") tutorial(0);
   if (t.id == "padroes") { dados.config = {...CONFIG_PADRAO}; salvar(); render(); }
   if (t.id == "exportar") exportarBackup();
   if (t.id == "importar") $("arquivo-backup").click();
@@ -459,6 +470,59 @@ function versaoReserva() {
   return r;
 }
 
+/* TUTORIAL: na primeira vez que a pessoa abre o app, um balão aponta para
+   cada aba com uma frase. Fica guardado no aparelho que ele já foi visto. */
+const TUTORIAL = {
+  ganhos: "Aqui você lança o dinheiro que entrou: salário, diárias, qualquer ganho do mês.",
+  fixos: "Aqui ficam seus gastos fixos, como aluguel, academia e assinaturas.",
+  dividas: "Aqui você coloca suas dívidas e marca quais quer quitar primeiro.",
+  gastos: "Aqui você cria as categorias do dia a dia, como mercado e transporte, com um mínimo e um máximo para cada.",
+  metas: "Aqui você define quanto quer guardar todo mês e seus objetivos menores.",
+  estrategias: "Aqui o sistema sugere formas de economizar e de pagar as dívidas, a partir dos seus dados.",
+  ajustes: "Aqui você muda as regras das contas, faz backup dos seus dados e instala o app no aparelho."
+};
+const CHAVE_TUTORIAL = "controle-gastos-tutorial-visto";
+const tutorialVisto = () => { try { return localStorage.getItem(CHAVE_TUTORIAL) == "1"; } catch (e) { return true; } };
+function fecharTutorial() {
+  try { localStorage.setItem(CHAVE_TUTORIAL, "1"); } catch (e) {}
+  document.querySelectorAll(".tut-fundo,.tut-balao").forEach(el => el.remove());
+  document.body.classList.remove("tut");
+  location.hash = "ganhos";
+}
+function tutorial(passo) {
+  const ids = ABAS.map(a => a[0]).filter(id => TUTORIAL[id]);
+  if (passo >= ids.length) { fecharTutorial(); return; }
+  const id = ids[passo];
+  document.querySelectorAll(".tut-fundo,.tut-balao").forEach(el => el.remove());
+  document.body.classList.add("tut");
+  if (location.hash.slice(1) != id) location.hash = id;
+  setTimeout(() => {
+    const nav = document.querySelector("nav"), link = document.querySelector(`#abas a[href="#${id}"]`);
+    window.scrollTo(0, nav.offsetTop);
+    link.scrollIntoView({block: "nearest", inline: "center"});
+    link.classList.add("tut-alvo");
+    const fundo = document.createElement("div"); fundo.className = "tut-fundo";
+    const balao = document.createElement("div"); balao.className = "tut-balao";
+    balao.setAttribute("role", "dialog"); balao.setAttribute("aria-live", "polite");
+    const ultimo = passo == ids.length - 1;
+    balao.innerHTML = `<div class="tut-passo">${passo + 1} de ${ids.length}</div>
+      <p>${passo == 0 ? "<b>Bem-vindo!</b> " : ""}${TUTORIAL[id]}</p>
+      <div class="tut-botoes">${passo == 0 ? `<button class="ghost" data-tut="pular">Pular tutorial</button>` : `<span></span>`}
+      <button data-tut="proximo">${ultimo ? "Começar" : "Próximo"}</button></div>`;
+    document.body.append(fundo, balao);
+    const posicionar = () => {
+      const r = link.getBoundingClientRect(), b = balao.getBoundingClientRect();
+      balao.style.top = (nav.getBoundingClientRect().bottom + 12) + "px";
+      balao.style.setProperty("--seta", Math.min(Math.max(r.left + r.width / 2 - b.left, 20), b.width - 20) + "px");
+    };
+    posicionar(); setTimeout(posicionar, 350);
+    balao.querySelector('[data-tut="proximo"]').onclick = () => tutorial(passo + 1);
+    const pular = balao.querySelector('[data-tut="pular"]'); if (pular) pular.onclick = fecharTutorial;
+    fundo.onclick = () => {};
+    balao.querySelector('[data-tut="proximo"]').focus();
+  }, 120);
+}
+
 /* backup: um arquivo .json que a pessoa guarda e leva para outra versao */
 const VERSAO = "1";
 function exportarBackup() {
@@ -493,7 +557,7 @@ if ("serviceWorker" in navigator && location.protocol != "file:") {
   navigator.serviceWorker.addEventListener("controllerchange", () => { if (tinhaVersao && !recarregou) { recarregou = true; location.reload(); } });
 }
 
-function iniciar(modulo) { c = modulo; lerAba(); }
+function iniciar(modulo) { c = modulo; lerAba(); if (!tutorialVisto()) setTimeout(() => tutorial(0), 300); }
 try {
   const bytes = Uint8Array.from(atob(WASM), ch => ch.charCodeAt(0));
   WebAssembly.instantiate(bytes).then(({instance}) => iniciar(instance.exports)).catch(() => iniciar(versaoReserva()));
