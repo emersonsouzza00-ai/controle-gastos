@@ -486,7 +486,12 @@ $("painel").addEventListener("change", async e => {
 /* instalacao (Android e computador mostram o pedido; iPhone e pelo Safari) */
 let instalar = null;
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); instalar = e; if (aba == "ajustes") render(); });
-if ("serviceWorker" in navigator && location.protocol != "file:") navigator.serviceWorker.register("sw.js");
+if ("serviceWorker" in navigator && location.protocol != "file:") {
+  const tinhaVersao = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register("sw.js", {updateViaCache: "none"});
+  let recarregou = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (tinhaVersao && !recarregou) { recarregou = true; location.reload(); } });
+}
 
 function iniciar(modulo) { c = modulo; lerAba(); }
 try {
