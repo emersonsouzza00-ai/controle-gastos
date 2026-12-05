@@ -188,7 +188,7 @@ function topo() {
 /* pedaços de formulário reutilizados nas abas */
 const inp = (rot, campo, i, valor, lista, tipo = "number", cls = "") => `<label class="${cls}">${rot}<input type="${tipo}" ${tipo == "number" ? 'inputmode="decimal" min="0" step="0.01"' : ""} data-l="${lista}" data-i="${i}" data-c="${campo}" value="${esc(valor)}"></label>`;
 const sel = (rot, campo, i, valor, lista, opcoes, num = true) => `<label>${rot}<select data-l="${lista}" data-i="${i}" data-c="${campo}" ${num ? 'data-num="1"' : ""}>${opcoes.map(([v, t]) => `<option value="${esc(v)}" ${v == valor ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
-const rot = (i, valor, lista) => `<label title="0 = sem rótulo, 1 = intermediário, 2 = prioridade. Pode usar números maiores: quanto maior, mais prioritário.">Prioridade<input type="number" inputmode="numeric" min="0" step="1" data-l="${lista}" data-i="${i}" data-c="rotulo" data-int="1" value="${valor|0}"></label>`;
+const rot = (i, valor, lista) => sel("Rótulo", "rotulo", i, Math.max(0, Math.min(2, valor|0)), lista, ROTULOS);
 const tagRot = r => r > 0 ? `<span class="tag ${rc(r)}">${nomeRot(r)}</span>` : "";
 const rem = (lista, i) => `<button class="x" data-rem="${lista}" data-i="${i}" aria-label="Remover">×</button>`;
 const criado = x => `<div class="cri wide">Criado em ${dataBR(x.criado)}</div>`;
@@ -211,7 +211,7 @@ const telas = {
     <div class="tot"><span>Já gasto / reservado para fixos</span><b>${brl(c.calcular_fixos_gastos())} / ${brl(c.calcular_fixos())}</b></div>`;
   },
   dividas() {
-    return `<h2>Dívidas</h2><p class="sub">Dê prioridade maior às que você quer quitar primeiro. A sobra do mês vai para a de prioridade mais alta; entre as de mesma prioridade, ${CRITERIOS[dados.config.criterio_divida][1]} (mude em Ajustes).</p>${demo()}
+    return `<h2>Dívidas</h2><p class="sub">Marque como Prioridade as que você quer quitar primeiro. A sobra do mês vai primeiro para as de Prioridade, depois para as Intermediárias; entre as de mesmo rótulo, ${CRITERIOS[dados.config.criterio_divida][1]} (mude em Ajustes).</p>${demo()}
     <form class="add" data-add="dividas"><label>Credor<input name="credor" required placeholder="Ex.: cartão"></label>${numIn("total","Valor total","required")}${numIn("parcela","Parcela","required")}<button>Adicionar</button></form>
     <div class="list">${dados.dividas.map((d, i) => `<div class="item divida ${rc(d.rotulo)}">${inp("Credor","credor",i,d.credor,"dividas","text","wide nome")}${inp("Valor total","total",i,d.total,"dividas")}${inp("Já pago","pago",i,d.pago,"dividas")}${inp("Parcela","parcela",i,d.parcela,"dividas")}${inp("Juros % ao mês","juros",i,d.juros,"dividas")}${rot(i,d.rotulo,"dividas")}${rem("dividas",i)}<div class="wide">${tagRot(d.rotulo|0)}<span class="falta">Falta pagar ${brl(Math.max(0, n(d.total) - n(d.pago)))}</span></div>${criado(d)}</div>`).join("") || `<p class="note">Nenhuma dívida cadastrada.</p>`}</div>
     <div class="tot neg"><span>Parcelas do mês</span><b>${brl(c.calcular_parcelas())}</b></div>`;
@@ -240,9 +240,9 @@ const telas = {
     return `<h2>Ajustes</h2><p class="sub">As regras que o sistema usa nas contas e nas estratégias. Mude o que quiser; "Restaurar padrões" volta tudo como era.</p>
     <div class="card"><h3>Gastos fixos</h3><label>Quanto cada gasto fixo conta no mês${opt("regra_fixos", g.regra_fixos, [[0,"O maior entre o estimado e o que já gastei"],[1,"Sempre o estimado"],[2,"Sempre o que já gastei"]])}</label></div>
     <div class="card"><h3>Estratégia 1: ajustar gastos</h3><label>Folga ao sugerir o novo máximo (%)<input type="number" inputmode="decimal" min="0" step="1" data-cfg="folga_maximo" value="${g.folga_maximo}"></label><p class="note">Com 10%, uma categoria em que você gastou ${brl(100)} recebe a sugestão de máximo ${brl(110)}.</p></div>
-    <div class="card"><h3>Dívidas</h3><label>Entre dívidas da mesma prioridade, sugerir${opt("criterio_divida", g.criterio_divida, CRITERIOS)}</label>
+    <div class="card"><h3>Dívidas</h3><label>Entre dívidas do mesmo rótulo, sugerir${opt("criterio_divida", g.criterio_divida, CRITERIOS)}</label>
       <label class="sw"><input type="checkbox" data-cfg="dividas_sem_rotulo" ${g.dividas_sem_rotulo ? "checked" : ""}>Dívidas sem rótulo também podem ser sugeridas (por último)</label></div>
-    <div class="card"><h3>Estratégia 3: remanejar</h3><label class="sw"><input type="checkbox" data-cfg="restringir_cede" ${g.restringir_cede ? "checked" : ""}>Só tirar dinheiro de categorias com prioridade menor ou igual à que recebe</label></div>
+    <div class="card"><h3>Estratégia 3: remanejar</h3><label class="sw"><input type="checkbox" data-cfg="restringir_cede" ${g.restringir_cede ? "checked" : ""}>Só tirar dinheiro de categorias com rótulo igual ou mais baixo que o da que recebe (Sem rótulo &lt; Intermediário &lt; Prioridade)</label></div>
     <button class="ghost" id="padroes">Restaurar padrões</button>
     <h3 class="sec">Backup dos seus dados</h3><p class="sub">Seus dados ficam só neste aparelho. Ninguém mais tem acesso, nem quem criou o app. Para trocar de versão ou de aparelho, exporte um backup aqui e importe na versão nova.</p>
     <div class="card"><button id="exportar">Exportar backup</button> <button class="ghost" id="importar">Importar backup</button><input type="file" id="arquivo-backup" accept=".json,application/json" hidden></div>
@@ -263,7 +263,7 @@ const telas = {
     <div class="card"><h3>2. Melhor porcentagem para guardar</h3><p class="note">Ganhos menos gastos fixos, parcelas, metas em valor e o mínimo de cada categoria (ou o que já gastou nela, se for mais).</p>
       <div class="hl">${pct}%</div><p>Dá para guardar até ${brl(c.calcular_total() * pct / 100)} este mês. Suas metas em porcentagem somam ${atual}%.</p>
       ${extra > 0 ? `<button data-est="2">Escolher: guardar mais ${extra}%</button>` : `<p>Suas metas já estão no limite.</p>`}</div>
-    <div class="card"><h3>3. Remanejar entre categorias</h3><p class="note">A sobra de uma categoria cobre outra que passou do máximo, começando pelas de prioridade mais alta.</p>
+    <div class="card"><h3>3. Remanejar entre categorias</h3><p class="note">A sobra de uma categoria cobre outra que passou do máximo, começando pelas de Prioridade.</p>
       ${transf.length ? `<ul>${transf.map(([de, para, v]) => `<li>Tirar ${brl(v)} de ${nome(de)} e passar para ${nome(para)}</li>`).join("")}</ul>` : `<p>Nenhuma categoria passou do máximo.</p>`}
       ${falta > 0.004 ? `<p class="falta">Ainda faltam ${brl(falta)} que as outras categorias não conseguem cobrir.</p>` : ""}
       ${sobra > 0 ? `<p>Depois disso ainda sobram ${brl(sobra)} nas categorias. ${d >= 0 ? `Sugestão: adiantar a dívida <b>${esc(dados.dividas[d].credor)}</b> (${nomeRot(dados.dividas[d].rotulo|0).toLowerCase()}, ${CRITERIOS[dados.config.criterio_divida][1]}).` : "Sugestão: guardar esse valor."}</p>` : ""}
