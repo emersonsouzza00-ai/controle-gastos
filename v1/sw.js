@@ -2,7 +2,7 @@
    Com internet, sempre busca primeiro a copia mais nova (assim atualizacoes
    chegam a quem ja instalou); sem internet, usa a copia guardada.
    Nenhum dado da pessoa passa por aqui. */
-const CACHE = "controle-gastos-v1-20261205065848";
+const CACHE = "controle-gastos-v1-20261205072234";
 const ARQUIVOS = ["./", "index.html", "manifest.webmanifest", "fontes/fontes.css",
   "fontes/inter-latin.woff2", "fontes/grotesk-latin.woff2",
   "icones/icone-192.png", "icones/icone-512.png", "icones/icone-mascara-512.png", "icones/apple-touch-icon.png"];

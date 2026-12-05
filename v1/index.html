@@ -74,6 +74,10 @@ button.x{background:transparent;color:var(--mut);border:0;padding:0 8px;min-widt
 .hl{font:700 clamp(30px,7vw,44px)/1 "Space Grotesk",sans-serif;margin:10px 0}
 .demo{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border:1px dashed var(--line);padding:10px 14px;margin-bottom:20px;font-size:14px;color:var(--mut)}
 .aviso{background:var(--mint);color:var(--mi);padding:10px 14px;margin-bottom:16px;font-weight:600}
+.botoes-linha{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+button.link{background:none;border:0;color:var(--ink);text-decoration:underline;padding:0;min-height:0;font:inherit;font-weight:600}
+.ciclo{display:grid;gap:2px;background:var(--mint);color:var(--mi);padding:12px 14px;margin-bottom:16px;font-size:14px}
+.renova{display:inline-block;font-size:13px;font-weight:600;color:var(--mut);border:1px solid var(--line);padding:2px 8px;margin:4px 0 6px}
 /* tutorial: um balão por aba */
 .tut-fundo{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50}
 body.tut nav{z-index:60}
@@ -106,7 +110,7 @@ nav a.tut-alvo{color:var(--ink);background:var(--mint);outline:3px solid var(--m
 <script>
 {
 const WASM = "AGFzbQEAAAABVQ5gAABgAXwBf2AEf39/fwF/YAF/AX9gAn98AX9gAnx8AX9gA398fAF/YAN/f3wBf2AEfHx8fwF/YAV/fHx8fwF/YAABf2AAAXxgAX8BfGADf39/AX8DNTQAAQIDBAMFBgMEBwMICQMICQMKCgoKCgMBAwMDAAsMCwsLCwsLCwsDDAsLCg0NAwMMCwsKBAUBcAEBAQUDAQACBggBfwFBgIkECwfABzEGbWVtb3J5AgAGbGltcGFyAAAPYWRpY2lvbmFyX2dhbmhvAAEMZWRpdGFyX2dhbmhvAAQNcmVtb3Zlcl9nYW5obwAFDmFkaWNpb25hcl9maXhvAAYLZWRpdGFyX2ZpeG8ABwxyZW1vdmVyX2ZpeG8ACA5hZGljaW9uYXJfbWV0YQAJC2VkaXRhcl9tZXRhAAoMcmVtb3Zlcl9tZXRhAAsQYWRpY2lvbmFyX2RpdmlkYQAMDWVkaXRhcl9kaXZpZGEADQ5yZW1vdmVyX2RpdmlkYQAOE2FkaWNpb25hcl9jYXRlZ29yaWEADxBlZGl0YXJfY2F0ZWdvcmlhABARcmVtb3Zlcl9jYXRlZ29yaWEAERFxdWFudGlkYWRlX2dhbmhvcwASEHF1YW50aWRhZGVfZml4b3MAExBxdWFudGlkYWRlX21ldGFzABQScXVhbnRpZGFkZV9kaXZpZGFzABUVcXVhbnRpZGFkZV9jYXRlZ29yaWFzABYTZGVmaW5pcl9yZWdyYV9maXhvcwAXFGRlZmluaXJfZm9sZ2FfbWF4aW1vABgXZGVmaW5pcl9jcml0ZXJpb19kaXZpZGEAGRpkZWZpbmlyX2RpdmlkYXNfc2VtX3JvdHVsbwAaF2RlZmluaXJfcmVzdHJpbmdpcl9jZWRlABsRcmVzdGF1cmFyX3BhZHJvZXMAHA5jYWxjdWxhcl90b3RhbAAdE2NhbGN1bGFyX3ZhbG9yX21ldGEAHhBjYWxjdWxhcl9yZXNlcnZhAB8aY2FsY3VsYXJfcG9yY2VudGFnZW1fbWV0YXMAIA5jYWxjdWxhcl9maXhvcwAhFWNhbGN1bGFyX2ZpeG9zX2dhc3RvcwAiEWNhbGN1bGFyX3BhcmNlbGFzACMZY2FsY3VsYXJfZ2FzdG9fY2F0ZWdvcmlhcwAkE2NhbGN1bGFyX2Rpc3Bvbml2ZWwAJQ5jYWxjdWxhcl9saXZyZQAmEnNpdHVhY2FvX2NhdGVnb3JpYQAnDnN1Z2VyaXJfbWF4aW1vACgVY2FsY3VsYXJfdG90YWxfYWp1c3RlACkTc3VnZXJpcl9wb3JjZW50YWdlbQAqFmNhbGN1bGFyX3JlbWFuZWphbWVudG8AKxB0cmFuc2ZlcmVuY2lhX2RlAC4SdHJhbnNmZXJlbmNpYV9wYXJhAC8TdHJhbnNmZXJlbmNpYV92YWxvcgAwDnNvYnJhX3Jlc3RhbnRlADEOZmFsdGFfcmVzdGFudGUAMg9kaXZpZGFfc3VnZXJpZGEAMwqgLDSnAQBBAEIANwPoiICAAEEAQgA3A/CIgIAAQQBBADYCsIiAgABBAEEANgKkiICAAEEAQQA2AryIgIAAQQBBADYCyIiAgABBAEEANgLUiICAAEEAQQA2AuCIgIAAQQBBADYCzIiAgABBAEEANgLAiICAAEEAQQA2ArSIgIAAQQBBADYCqIiAgABBAEEANgLkiICAAEEAQQA2AtiIgIAAQQBBADYC+IiAgAALXAECf0EAIQECQEGgiICAAEGoiICAAEEAKAKkiICAAEEIEIKAgIAARQ0AQQEhAUEAQQAoAqSIgIAAIgJBAWo2AqSIgIAAQQAoAqCIgIAAIAJBA3RqIAA5AwALIAELjwEBBH9BASEEAkAgASgCACIFIAJKDQACQCAFQQF0QRAgBRsiBiADbBCDgICAACIHDQBBAA8LAkAgAkEBSA0AIAMgAmwhAiAAKAIAIQQgByEFA0AgAkUNASAFIAQtAAA6AAAgAkF/aiECIARBAWohBCAFQQFqIQUMAAsLIAEgBjYCACAAIAc2AgBBASEECyAEC3MBA38CQEEAKAL4iICAACIBDQBBgImEgAAhAUEAQYCJhIAANgL4iICAAAs/AEEQdEGAgHxqIQIgAUEHakF4cSIDIABqIQECQANAIAEgAkGAgARqIgJNDQFBAUAAQX9HDQALQQAPC0EAIAE2AviIgIAAIAMLOgEBf0EAIQICQCAAQQBIDQBBACgCpIiAgAAgAEwNAEEAKAKgiICAACAAQQN0aiABOQMAQQEhAgsgAguAAQEDf0EAIQECQCAAQQBIDQBBACgCpIiAgAAiAiAATA0AIAAgAkF/aiIDIAAgA0obIABrIQFBACgCoIiAgAAgAEEDdGohAANAAkAgAQ0AQQAgAzYCpIiAgABBASEBDAILIAAgAEEIaiICKwMAOQMAIAFBf2ohASACIQAMAAsLIAELZQECf0EAIQICQEGsiICAAEG0iICAAEEAKAKwiICAAEEQEIKAgIAARQ0AQQEhAkEAQQAoArCIgIAAIgNBAWo2ArCIgIAAQQAoAqyIgIAAIANBBHRqIgMgATkDCCADIAA5AwALIAILQwEBf0EAIQMCQCAAQQBIDQBBACgCsIiAgAAgAEwNAEEAKAKsiICAACAAQQR0aiIAIAI5AwggACABOQMAQQEhAwsgAwuQAQEDf0EAIQECQCAAQQBIDQBBACgCsIiAgAAiAiAATA0AIAAgAkF/aiIDIAAgA0obIABrIQFBACgCrIiAgAAgAEEEdGohAANAAkAgAQ0AQQAgAzYCsIiAgABBASEBDAILIABBCGogAEEYaikDADcDACAAIABBEGoiAikDADcDACABQX9qIQEgAiEADAALCyABC3IBAn9BACECAkBBuIiAgABBwIiAgABBACgCvIiAgABBEBCCgICAAEUNAEEAKAK4iICAACIDQQAoAryIgIAAQQR0aiAANgIAQQEhAkEAQQAoAryIgIAAIgBBAWo2AryIgIAAIAMgAEEEdGogATkDCAsgAgtDAQF/QQAhAwJAIABBAEgNAEEAKAK8iICAACAATA0AQQAoAriIgIAAIABBBHRqIgAgAjkDCCAAIAE2AgBBASEDCyADC5ABAQN/QQAhAQJAIABBAEgNAEEAKAK8iICAACICIABMDQAgACACQX9qIgMgACADShsgAGshAUEAKAK4iICAACAAQQR0aiEAA0ACQCABDQBBACADNgK8iICAAEEBIQEMAgsgAEEIaiAAQRhqKQMANwMAIAAgAEEQaiICKQMANwMAIAFBf2ohASACIQAMAAsLIAELeAEBf0EAIQQCQEHEiICAAEHMiICAAEEAKALIiICAAEEgEIKAgIAARQ0AQQAoAsSIgIAAQQAoAsiIgIAAQQV0aiIEIAM2AhggBCACOQMQIAQgATkDCCAEIAA5AwBBASEEQQBBACgCyIiAgABBAWo2AsiIgIAACyAEC1EBAX9BACEFAkAgAEEASA0AQQAoAsiIgIAAIABMDQBBACgCxIiAgAAgAEEFdGoiACAENgIYIAAgAzkDECAAIAI5AwggACABOQMAQQEhBQsgBQuwAQEDf0EAIQECQCAAQQBIDQBBACgCyIiAgAAiAiAATA0AIAAgAkF/aiIDIAAgA0obIABrIQFBACgCxIiAgAAgAEEFdGohAANAAkAgAQ0AQQAgAzYCyIiAgABBASEBDAILIABBGGogAEE4aikDADcDACAAQRBqIABBMGopAwA3AwAgAEEIaiAAQShqKQMANwMAIAAgAEEgaiICKQMANwMAIAFBf2ohASACIQAMAAsLIAELeAEBf0EAIQQCQEHQiICAAEHYiICAAEEAKALUiICAAEEgEIKAgIAARQ0AQQAoAtCIgIAAQQAoAtSIgIAAQQV0aiIEIAM2AhggBCACOQMQIAQgATkDCCAEIAA5AwBBASEEQQBBACgC1IiAgABBAWo2AtSIgIAACyAEC1EBAX9BACEFAkAgAEEASA0AQQAoAtSIgIAAIABMDQBBACgC0IiAgAAgAEEFdGoiACAENgIYIAAgAzkDECAAIAI5AwggACABOQMAQQEhBQsgBQuwAQEDf0EAIQECQCAAQQBIDQBBACgC1IiAgAAiAiAATA0AIAAgAkF/aiIDIAAgA0obIABrIQFBACgC0IiAgAAgAEEFdGohAANAAkAgAQ0AQQAgAzYC1IiAgABBASEBDAILIABBGGogAEE4aikDADcDACAAQRBqIABBMGopAwA3AwAgAEEIaiAAQShqKQMANwMAIAAgAEEgaiICKQMANwMAIAFBf2ohASACIQAMAAsLIAELCwBBACgCpIiAgAALCwBBACgCsIiAgAALCwBBACgCvIiAgAALCwBBACgCyIiAgAALCwBBACgC1IiAgAALIwEBf0EAIQECQCAAQQJLDQBBACAANgKIiICAAEEBIQELIAELKgEBf0EAIQECQCAARAAAAAAAAAAAYw0AQQAgADkDkIiAgABBASEBCyABCyMBAX9BACEBAkAgAEECSw0AQQAgADYCmIiAgABBASEBCyABCxIAQQAgAEEARzYCgIiAgABBAQsSAEEAIABBAEc2ApyIgIAAQQELOQBBAEIANwOQiICAAEEAQQE2AoCIgIAAQQBBADYCiIiAgABBAEEANgKYiICAAEEAQQA2ApyIgIAAC1gCAn8BfEEAKAKkiICAACIAQQAgAEEAShshAEEAKAKgiICAACEBRAAAAAAAAAAAIQIDfAJAIAANACACDwsgAEF/aiEAIAIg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";
-const ABAS = [["ganhos","Ganhos"],["fixos","Gastos fixos"],["dividas","Dívidas"],["gastos","Possíveis gastos"],["metas","Metas"],["estrategias","Estratégias"],["ajustes","Ajustes"]];
+const ABAS = [["ganhos","Ganhos"],["fixos","Gastos fixos"],["dividas","Dívidas"],["gastos","Possíveis gastos"],["metas","Metas"],["estrategias","Estratégias"],["backup","Backup"]];
 const ROTULOS = [[0,"Sem rótulo"],[1,"Intermediário"],[2,"Prioridade"]];
 const MODOS = [[0,"% dos ganhos"],[1,"Valor (R$)"]];
 const PERIODOS = [["Mensal","Mensal"],["Diário","Diário"],["Momentâneo","Momentâneo"]];
@@ -116,6 +120,7 @@ const CRITERIOS = [[0,"a de maior juros"],[1,"a que falta menos para quitar"],[2
 /* rotulo e um numero livre: 0 sem rotulo, 1 intermediario, 2 prioridade, e quanto maior mais prioritario */
 const nomeRot = r => r <= 0 ? "Sem rótulo" : r == 1 ? "Intermediário" : r == 2 ? "Prioridade" : "Prioridade " + r;
 const rc = r => "r" + Math.max(0, Math.min(2, r|0));
+const VERSAO = "1";
 const CHAVE = "controle-gastos-v2", CHAVE_ANTIGA = "controle-gastos-v1";
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
@@ -160,7 +165,7 @@ try {
   dados = JSON.parse(localStorage.getItem(CHAVE));
   if (!dados) { const a = JSON.parse(localStorage.getItem(CHAVE_ANTIGA)); dados = a && !a.demo ? migrar(a) : exemplo(); }
 } catch (e) { dados = exemplo(); }
-dados.config = {...CONFIG_PADRAO, ...(dados.config || {})};
+dados.config = {...CONFIG_PADRAO};  /* regras fixas nos padrões */
 const salvar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(dados)); } catch (e) {} };
 
 let c = null, mes = mesAtual, aba = "ganhos", aviso = "";
@@ -220,7 +225,7 @@ const telas = {
     <div class="tot"><span>Já gasto / reservado para fixos</span><b>${brl(c.calcular_fixos_gastos())} / ${brl(c.calcular_fixos())}</b></div>`;
   },
   dividas() {
-    return `<h2>Dívidas</h2><p class="sub">Marque como Prioridade as que você quer quitar primeiro. A sobra do mês vai primeiro para as de Prioridade, depois para as Intermediárias; entre as de mesmo rótulo, ${CRITERIOS[dados.config.criterio_divida][1]} (mude em Ajustes).</p>${demo()}
+    return `<h2>Dívidas</h2><p class="sub">Marque como Prioridade as que você quer quitar primeiro. A sobra do mês vai primeiro para as de Prioridade, depois para as Intermediárias; entre as de mesmo rótulo, ${CRITERIOS[dados.config.criterio_divida][1]}.</p>${demo()}
     <form class="add" data-add="dividas"><label>Credor<input name="credor" required placeholder="Ex.: cartão"></label>${numIn("total","Valor total","required")}${numIn("parcela","Parcela","required")}<button>Adicionar</button></form>
     <div class="list">${dados.dividas.map((d, i) => `<div class="item divida ${rc(d.rotulo)}">${inp("Credor","credor",i,d.credor,"dividas","text","wide nome")}${inp("Valor total","total",i,d.total,"dividas")}${inp("Já pago","pago",i,d.pago,"dividas")}${inp("Parcela","parcela",i,d.parcela,"dividas")}${inp("Juros % ao mês","juros",i,d.juros,"dividas")}${rot(i,d.rotulo,"dividas")}${rem("dividas",i)}<div class="wide">${tagRot(d.rotulo|0)}<span class="falta">Falta pagar ${brl(Math.max(0, n(d.total) - n(d.pago)))}</span></div>${criado(d)}</div>`).join("") || `<p class="note">Nenhuma dívida cadastrada.</p>`}</div>
     <div class="tot neg"><span>Parcelas do mês</span><b>${brl(c.calcular_parcelas())}</b></div>`;
@@ -243,43 +248,83 @@ const telas = {
     <form class="add" data-add="objetivos"><label>Novo objetivo<input name="descricao" required placeholder="Ex.: gastar pouco com lanche"></label>${numIn("valor","Valor (R$)",'placeholder="Vazio = máximo da categoria"')}<label>Período<select name="periodo">${PERIODOS.map(([v]) => `<option>${v}</option>`).join("")}</select></label><label>Categoria<select name="categoria">${cats.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join("")}</select></label><button>Criar</button></form>
     <div class="list">${dados.objetivos.map((o, i) => `<div class="item">${inp("Objetivo","descricao",i,o.descricao,"objetivos","text","wide")}${inp("Valor (R$)","valor",i,o.valor,"objetivos")}${sel("Período","periodo",i,o.periodo,"objetivos",PERIODOS,false)}${sel("Categoria","categoria",i,o.categoria,"objetivos",cats,false)}<label class="sw wide"><input type="checkbox" data-l="objetivos" data-i="${i}" data-c="ativo" ${o.ativo ? "checked" : ""}>Ativo</label>${rem("objetivos",i)}${o.ativo ? progresso(o) : ""}${criado(o)}</div>`).join("") || `<p class="note">Nenhum objetivo ainda.</p>`}</div>`;
   },
-  ajustes() {
-    const g = dados.config;
-    const opt = (campo, valor, opcoes) => `<select data-cfg="${campo}">${opcoes.map(([v, t]) => `<option value="${v}" ${v == valor ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>`;
-    return `<h2>Ajustes</h2><p class="sub">As regras que o sistema usa nas contas e nas estratégias. Mude o que quiser; "Restaurar padrões" volta tudo como era.</p>
-    <div class="card"><h3>Gastos fixos</h3><label>Quanto cada gasto fixo conta no mês${opt("regra_fixos", g.regra_fixos, [[0,"O maior entre o estimado e o que já gastei"],[1,"Sempre o estimado"],[2,"Sempre o que já gastei"]])}</label></div>
-    <div class="card"><h3>Estratégia 1: ajustar gastos</h3><label>Folga ao sugerir o novo máximo (%)<input type="number" inputmode="decimal" min="0" step="1" data-cfg="folga_maximo" value="${g.folga_maximo}"></label><p class="note">Com 10%, uma categoria em que você gastou ${brl(100)} recebe a sugestão de máximo ${brl(110)}.</p></div>
-    <div class="card"><h3>Dívidas</h3><label>Entre dívidas do mesmo rótulo, sugerir${opt("criterio_divida", g.criterio_divida, CRITERIOS)}</label>
-      <label class="sw"><input type="checkbox" data-cfg="dividas_sem_rotulo" ${g.dividas_sem_rotulo ? "checked" : ""}>Dívidas sem rótulo também podem ser sugeridas (por último)</label></div>
-    <div class="card"><h3>Estratégia 3: remanejar</h3><label class="sw"><input type="checkbox" data-cfg="restringir_cede" ${g.restringir_cede ? "checked" : ""}>Só tirar dinheiro de categorias com rótulo igual ou mais baixo que o da que recebe (Sem rótulo &lt; Intermediário &lt; Prioridade)</label></div>
+  backup() {
+    return `<h2>Backup</h2><p class="sub">Seus dados ficam só neste aparelho. Ninguém mais tem acesso, nem quem criou o app. Baixe uma cópia de vez em quando e use-a para levar seus dados para outro aparelho ou para uma versão nova do app.</p>
+    <div class="card"><h3>Baixar meus dados</h3><p class="note">Escolha o formato. Os três podem ser importados de volta.</p>
+      <div class="botoes-linha"><button data-exp="excel">Excel (.xlsx)</button><button data-exp="pdf">PDF</button><button data-exp="json">JSON</button></div>
+      <p class="note">Excel: uma planilha por aba, fácil de ver e editar. PDF: relatório para ler ou imprimir. JSON: cópia exata, ideal para trocar de versão.</p></div>
+    <div class="card"><h3>Importar dados</h3><p class="note">Escolha um arquivo Excel, PDF ou JSON. O sistema lê os dados e refaz todas as contas. Os dados atuais deste aparelho são substituídos (o app pergunta antes).</p>
+      <button id="importar">Escolher arquivo</button><input type="file" id="arquivo-backup" accept=".xlsx,.pdf,.json,application/json,application/pdf" hidden>
+      <p class="note">Quer preencher do zero no Excel? Baixe a <button class="link" data-exp="modelo">planilha modelo vazia</button>, preencha uma linha por item e importe. PDF: só os gerados pelo próprio app.</p></div>
+    <div class="card"><h3>Instalar no aparelho</h3><p class="note">Android e computador: use o botão abaixo ou o menu do navegador, em "Instalar app". iPhone: abra no Safari, toque em Compartilhar e depois em "Adicionar à Tela de Início".</p>${instalar ? `<button id="instalar">Instalar app</button>` : ""}</div>
     <button class="ghost" id="tutorial">Ver o tutorial de novo</button>
-    <button class="ghost" id="padroes">Restaurar padrões</button>
-    <h3 class="sec">Backup dos seus dados</h3><p class="sub">Seus dados ficam só neste aparelho. Ninguém mais tem acesso, nem quem criou o app. Para trocar de versão ou de aparelho, exporte um backup aqui e importe na versão nova.</p>
-    <div class="card"><button id="exportar">Exportar backup</button> <button class="ghost" id="importar">Importar backup</button><input type="file" id="arquivo-backup" accept=".json,application/json" hidden></div>
-    <h3 class="sec">Instalar no aparelho</h3>
-    <div class="card"><p>No Android e no computador: use o botão abaixo ou o menu do navegador, em "Instalar app".</p><p>No iPhone: abra no Safari, toque em Compartilhar e depois em "Adicionar à Tela de Início".</p>${instalar ? `<button id="instalar">Instalar app</button>` : ""}</div>
-    <p class="note">Versão 1</p>`;
+    <p class="note">Versão ${esc(VERSAO)}</p>`;
   },
   estrategias() {
-    const nome = i => esc(dados.categorias[i].nome);
-    const ajustes = dados.categorias.map((k, i) => ({i, novo: c.sugerir_maximo(i), max: n(k.maximo)})).filter(a => a.novo < a.max);
-    const passou = dados.categorias.map((k, i) => i).filter(i => c.situacao_categoria(i) == 1);
-    const pct = Math.floor(c.sugerir_porcentagem()), atual = c.calcular_porcentagem_metas(), extra = pct - atual;
-    const {transf, sobra, d} = remanejamento(), falta = c.falta_restante();
+    const s = sugestoes(), faltam = CICLO - diasDesde(s.inicio);
+    const renova = `<p class="renova">Renova em ${faltam} ${faltam == 1 ? "dia" : "dias"}</p>`;
+    const feita = q => s.escolhidas && s.escolhidas[q] ? `<p class="tag ok">Escolhida neste ciclo</p>` : "";
+    const extra = s.pct - s.atual;
     return `<h2>Estratégias</h2><p class="sub">Três sugestões calculadas com os seus ganhos, gastos fixos, dívidas e categorias. Escolha uma e ela vira uma nova meta principal.</p>${demo()}
-    <div class="card"><h3>1. Ajustar gastos</h3><p class="note">Categorias em que você está gastando menos que o máximo. Baixar o máximo libera dinheiro para guardar.</p>
-      ${ajustes.length ? `<ul>${ajustes.map(a => `<li>${nome(a.i)}: baixar o máximo de ${brl(a.max)} para ${brl(a.novo)} (libera ${brl(a.max - a.novo)})</li>`).join("")}</ul><button data-est="1">Escolher: ajustar e guardar ${brl(c.calcular_total_ajuste())}</button>` : `<p>Nenhuma categoria com folga agora.</p>`}
-      ${passou.length ? `<p>Passaram do máximo: ${passou.map(nome).join(", ")}. Veja a sugestão 3.</p>` : ""}</div>
-    <div class="card"><h3>2. Melhor porcentagem para guardar</h3><p class="note">Ganhos menos gastos fixos, parcelas, metas em valor e o mínimo de cada categoria (ou o que já gastou nela, se for mais).</p>
-      <div class="hl">${pct}%</div><p>Dá para guardar até ${brl(c.calcular_total() * pct / 100)} este mês. Suas metas em porcentagem somam ${atual}%.</p>
-      ${extra > 0 ? `<button data-est="2">Escolher: guardar mais ${extra}%</button>` : `<p>Suas metas já estão no limite.</p>`}</div>
-    <div class="card"><h3>3. Remanejar entre categorias</h3><p class="note">A sobra de uma categoria cobre outra que passou do máximo, começando pelas de Prioridade.</p>
-      ${transf.length ? `<ul>${transf.map(([de, para, v]) => `<li>Tirar ${brl(v)} de ${nome(de)} e passar para ${nome(para)}</li>`).join("")}</ul>` : `<p>Nenhuma categoria passou do máximo.</p>`}
-      ${falta > 0.004 ? `<p class="falta">Ainda faltam ${brl(falta)} que as outras categorias não conseguem cobrir.</p>` : ""}
-      ${sobra > 0 ? `<p>Depois disso ainda sobram ${brl(sobra)} nas categorias. ${d >= 0 ? `Sugestão: adiantar a dívida <b>${esc(dados.dividas[d].credor)}</b> (${nomeRot(dados.dividas[d].rotulo|0).toLowerCase()}, ${CRITERIOS[dados.config.criterio_divida][1]}).` : "Sugestão: guardar esse valor."}</p>` : ""}
-      ${transf.length || sobra > 0 ? `<button data-est="3">Escolher: remanejar${sobra > 0 ? (d >= 0 ? " e adiantar a dívida" : " e guardar a sobra") : ""}</button>` : ""}</div>`;
+    <div class="ciclo"><b>Sugestões do ciclo de ${CICLO} dias</b><span>Calculadas em ${dataBR(s.inicio)}. Novas sugestões em <b>${faltam} ${faltam == 1 ? "dia" : "dias"}</b> (${dataBR(somarDias(s.inicio, CICLO))}).</span></div>
+    <div class="card"><h3>1. Ajustar gastos</h3>${renova}<p class="note">Categorias em que você estava gastando menos que o máximo. Baixar o máximo libera dinheiro para guardar.</p>
+      ${s.ajustes.length ? `<ul>${s.ajustes.map(a => `<li>${esc(a.nome)}: baixar o máximo de ${brl(a.max)} para ${brl(a.novo)} (libera ${brl(a.max - a.novo)})</li>`).join("")}</ul>${feita(1) || `<button data-est="1">Escolher: ajustar e guardar ${brl(s.totalAjuste)}</button>`}` : `<p>Nenhuma categoria com folga neste ciclo.</p>`}
+      ${s.passou.length ? `<p>Passaram do máximo: ${s.passou.map(esc).join(", ")}. Veja a sugestão 3.</p>` : ""}</div>
+    <div class="card"><h3>2. Melhor porcentagem para guardar</h3>${renova}<p class="note">Ganhos menos gastos fixos, parcelas, metas em valor e o mínimo de cada categoria (ou o que já gastou nela, se for mais).</p>
+      <div class="hl">${s.pct}%</div><p>Dá para guardar até ${brl(s.total * s.pct / 100)} por mês. Suas metas em porcentagem somavam ${s.atual}%.</p>
+      ${extra > 0 ? (feita(2) || `<button data-est="2">Escolher: guardar mais ${extra}%</button>`) : `<p>Suas metas já estão no limite.</p>`}</div>
+    <div class="card"><h3>3. Remanejar entre categorias</h3>${renova}<p class="note">A sobra de uma categoria cobre outra que passou do máximo, começando pelas de Prioridade.</p>
+      ${s.transf.length ? `<ul>${s.transf.map(([de, para, v]) => `<li>Tirar ${brl(v)} de ${esc(de)} e passar para ${esc(para)}</li>`).join("")}</ul>` : `<p>Nenhuma categoria passou do máximo.</p>`}
+      ${s.falta > 0.004 ? `<p class="falta">Ainda faltam ${brl(s.falta)} que as outras categorias não conseguem cobrir.</p>` : ""}
+      ${s.sobra > 0 ? `<p>Depois disso ainda sobram ${brl(s.sobra)} nas categorias. ${s.divida ? `Sugestão: adiantar a dívida <b>${esc(s.divida)}</b>.` : "Sugestão: guardar esse valor."}</p>` : ""}
+      ${s.transf.length || s.sobra > 0 ? (feita(3) || `<button data-est="3">Escolher: remanejar${s.sobra > 0 ? (s.divida ? " e adiantar a dívida" : " e guardar a sobra") : ""}</button>`) : ""}</div>`;
   }
 };
+
+/* ---------- ESTRATÉGIAS EM CICLOS DE 30 DIAS ----------
+   As 3 sugestões são calculadas uma vez e ficam guardadas por 30 dias;
+   quando o ciclo acaba, são recalculadas com os dados do momento. */
+const CICLO = 30;
+const diasDesde = iso => Math.floor((Date.parse(hojeISO) - Date.parse(iso)) / 864e5);
+const somarDias = (iso, d) => new Date(Date.parse(iso) + d * 864e5).toISOString().slice(0, 10);
+function calcularSugestoes() {
+  const nomeCat = i => dados.categorias[i].nome;
+  const ajustes = dados.categorias.map((k, i) => ({nome: k.nome, max: n(k.maximo), novo: c.sugerir_maximo(i)})).filter(a => a.novo < a.max);
+  const passou = dados.categorias.filter((k, i) => c.situacao_categoria(i) == 1).map(k => k.nome);
+  const qtd = c.calcular_remanejamento(), transf = [];
+  for (let k = 0; k < qtd; k++) transf.push([nomeCat(c.transferencia_de(k)), nomeCat(c.transferencia_para(k)), c.transferencia_valor(k)]);
+  const d = c.divida_sugerida();
+  return {inicio: hojeISO, ajustes, totalAjuste: c.calcular_total_ajuste(), passou,
+    pct: Math.floor(c.sugerir_porcentagem()), atual: c.calcular_porcentagem_metas(), total: c.calcular_total(),
+    transf, sobra: c.sobra_restante(), falta: c.falta_restante(), divida: d >= 0 ? dados.dividas[d].credor : null, escolhidas: {}};
+}
+function sugestoes() {
+  const s = dados.sugestoes, idade = s ? diasDesde(s.inicio) : 0;
+  /* recalcula quando o ciclo termina, ou se o ciclo começou sem nenhum dado */
+  if (!s || !(idade >= 0 && idade < CICLO) || (!s.total && !s.ajustes.length && !s.transf.length && dados.ganhos.length)) {
+    dados.sugestoes = calcularSugestoes(); salvar();
+  }
+  return dados.sugestoes;
+}
+
+/* quando a pessoa escolhe uma estratégia, ela vira meta principal */
+function escolher(qual) {
+  const s = sugestoes(), cat = nome => dados.categorias.find(k => k.nome == nome);
+  const nova = (descricao, modo, alvo) => dados.metas.push({descricao, modo, alvo: Math.round(alvo * 100) / 100, rotulo: 1, criado: hojeISO});
+  if (qual == 1) {
+    s.ajustes.forEach(a => { const k = cat(a.nome); if (k) k.maximo = Math.round(a.novo * 100) / 100; });
+    nova("Guardar o que liberei ajustando as categorias", 1, s.totalAjuste);
+  }
+  if (qual == 2) nova("Guardar mais (sugestão do sistema)", 0, s.pct - s.atual);
+  if (qual == 3) {
+    s.transf.forEach(([de, para, v]) => { const a = cat(de), b = cat(para); if (a && b) { a.maximo = n(a.maximo) - v; b.maximo = n(b.maximo) + v; } });
+    if (s.sobra > 0) nova(s.divida ? "Adiantar a dívida " + s.divida : "Guardar a sobra das categorias", 1, s.sobra);
+  }
+  s.escolhidas = {...(s.escolhidas || {}), [qual]: true};
+  aviso = "Estratégia escolhida: ela virou uma meta principal (Intermediário). Edite ou apague quando quiser.";
+  salvar();
+  location.hash = "metas";
+}
 
 function progresso(o) {
   const k = dados.categorias.find(x => x.nome == o.categoria);
@@ -295,24 +340,6 @@ function remanejamento() {
   return {transf, sobra: c.sobra_restante(), d: c.divida_sugerida()};
 }
 
-/* quando a pessoa escolhe uma estratégia, ela vira meta principal */
-function escolher(qual) {
-  const nova = (descricao, modo, alvo) => dados.metas.push({descricao, modo, alvo: Math.round(alvo * 100) / 100, rotulo: 1, criado: hojeISO});
-  if (qual == 1) {
-    const total = c.calcular_total_ajuste();
-    dados.categorias.forEach((k, i) => { k.maximo = c.sugerir_maximo(i); });
-    nova("Guardar o que liberei ajustando as categorias", 1, total);
-  }
-  if (qual == 2) nova("Guardar mais (sugestão do sistema)", 0, Math.floor(c.sugerir_porcentagem()) - c.calcular_porcentagem_metas());
-  if (qual == 3) {
-    const {transf, sobra, d} = remanejamento();
-    transf.forEach(([de, para, v]) => { dados.categorias[de].maximo = n(dados.categorias[de].maximo) - v; dados.categorias[para].maximo = n(dados.categorias[para].maximo) + v; });
-    if (sobra > 0) nova(d >= 0 ? "Adiantar a dívida " + dados.dividas[d].credor : "Guardar a sobra das categorias", 1, sobra);
-  }
-  aviso = "Estratégia escolhida: ela virou uma meta principal (Intermediário). Edite ou apague quando quiser.";
-  salvar();
-  location.hash = "metas";
-}
 
 function render() {
   if (!c) return;
@@ -342,8 +369,7 @@ $("painel").addEventListener("click", e => {
   if (!t) return;
   if (t.dataset.rem) { dados[t.dataset.rem].splice(+t.dataset.i, 1); salvar(); render(); }
   if (t.id == "tutorial") tutorial(0);
-  if (t.id == "padroes") { dados.config = {...CONFIG_PADRAO}; salvar(); render(); }
-  if (t.id == "exportar") exportarBackup();
+  if (t.dataset.exp) exportar(t.dataset.exp);
   if (t.id == "importar") $("arquivo-backup").click();
   if (t.id == "instalar" && instalar) { instalar.prompt(); instalar = null; render(); }
   if (t.dataset.est) escolher(+t.dataset.est);
@@ -470,6 +496,273 @@ function versaoReserva() {
   return r;
 }
 
+/* ---------- BACKUP: exportar e importar em Excel, PDF e JSON ----------
+   Tudo acontece dentro do aparelho: nenhum arquivo é enviado para fora.
+   O Excel exportado também serve de modelo: a pessoa pode preencher e importar. */
+const TABELAS = [
+  ["ganhos", "Ganhos", [["valor","Valor (R$)","num"],["data","Data","data"],["descricao","Descrição","txt"],["criado","Criado em","data"]]],
+  ["fixos", "Gastos fixos", [["descricao","Descrição","txt"],["estimado","Estimado no mês (R$)","num"],["gasto","Já gastei (R$)","num"],["criado","Criado em","data"]]],
+  ["dividas", "Dívidas", [["credor","Credor","txt"],["total","Valor total (R$)","num"],["pago","Já pago (R$)","num"],["parcela","Parcela (R$)","num"],["juros","Juros % ao mês","num"],["rotulo","Rótulo","rot"],["criado","Criado em","data"]]],
+  ["categorias", "Possíveis gastos", [["nome","Categoria","txt"],["minimo","Mínimo (R$)","num"],["maximo","Máximo (R$)","num"],["gasto","Já gastei (R$)","num"],["rotulo","Rótulo","rot"],["criado","Criado em","data"]]],
+  ["metas", "Metas", [["descricao","Meta","txt"],["modo","Tipo","modo"],["alvo","Quanto","num"],["rotulo","Rótulo","rot"],["criado","Criado em","data"]]],
+  ["objetivos", "Objetivos", [["descricao","Objetivo","txt"],["valor","Valor (R$)","num"],["periodo","Período","txt"],["categoria","Categoria","txt"],["ativo","Ativo","sim"],["criado","Criado em","data"]]]
+];
+const normal = s => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9%]/g, "");
+
+/* valor guardado -> valor mostrado no arquivo */
+function paraCelula(v, tipo) {
+  if (tipo == "num") return n(v);
+  if (tipo == "data") return dataBR(v || "");
+  if (tipo == "rot") return ROTULOS[Math.max(0, Math.min(2, v|0))][1];
+  if (tipo == "modo") return MODOS[v == 1 ? 1 : 0][1];
+  if (tipo == "sim") return v ? "Sim" : "Não";
+  return String(v ?? "");
+}
+/* valor lido do arquivo -> valor guardado (aceita o que a pessoa digitar no Excel) */
+function deCelula(v, tipo) {
+  const s = String(v ?? "").trim();
+  if (tipo == "num") {
+    if (typeof v == "number") return Math.max(0, v);
+    const limpo = s.replace(/[^\d,.-]/g, "");
+    const num = /,\d{1,2}$/.test(limpo) ? limpo.replace(/\./g, "").replace(",", ".") : limpo.replace(/,/g, "");
+    return n(num);
+  }
+  if (tipo == "data") {
+    if (typeof v == "number" && v > 20000) { const d = new Date(Date.UTC(1899, 11, 30) + v * 864e5); return d.toISOString().slice(0, 10); }
+    let m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    if (m) return `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+    m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? m[0] : (s ? hojeISO : "");
+  }
+  if (tipo == "rot") { const t = normal(s); return t.startsWith("prior") || t == "2" ? 2 : t.startsWith("inter") || t == "1" ? 1 : 0; }
+  if (tipo == "modo") { const t = normal(s); return t == "1" || t.startsWith("valor") || t.startsWith("r") ? 1 : 0; }
+  if (tipo == "sim") { const t = normal(s); return t.startsWith("s") || t == "1" || t == "true" || t == "x"; }
+  return s;
+}
+/* linhas (com cabeçalho na primeira) -> itens da lista */
+function lerTabela(campos, linhas) {
+  if (!linhas.length) return [];
+  const pos = campos.map(([, titulo]) => linhas[0].findIndex(h => normal(h) == normal(titulo)));
+  return linhas.slice(1).filter(l => l.some(x => String(x ?? "").trim() !== "")).map(l => {
+    const item = {};
+    campos.forEach(([chave, , tipo], k) => { item[chave] = deCelula(pos[k] >= 0 ? l[pos[k]] : "", tipo); });
+    if (!item.criado) item.criado = hojeISO;
+    return item;
+  });
+}
+function ajustarImportado(d) {
+  d.ganhos.forEach(g => { if (!g.data) g.data = hojeISO; });
+  d.objetivos.forEach(o => { if (!PERIODOS.some(p => normal(p[0]) == normal(o.periodo))) o.periodo = "Mensal"; else o.periodo = PERIODOS.find(p => normal(p[0]) == normal(o.periodo))[0]; });
+  return d;
+}
+
+/* --- ZIP (o .xlsx é um zip de arquivos XML) --- */
+const CRC = (() => { const t = new Uint32Array(256); for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[i] = c >>> 0; } return t; })();
+const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function zipar(arquivos) {
+  const enc = new TextEncoder(), partes = [], central = [];
+  let pos = 0;
+  for (const [nome, texto] of arquivos) {
+    const nb = enc.encode(nome), dados = enc.encode(texto), crc = crc32(dados);
+    const loc = new DataView(new ArrayBuffer(30));
+    loc.setUint32(0, 0x04034b50, true); loc.setUint16(4, 20, true); loc.setUint16(6, 0x0800, true);
+    loc.setUint32(14, crc, true); loc.setUint32(18, dados.length, true); loc.setUint32(22, dados.length, true); loc.setUint16(26, nb.length, true);
+    const cen = new DataView(new ArrayBuffer(46));
+    cen.setUint32(0, 0x02014b50, true); cen.setUint16(4, 20, true); cen.setUint16(6, 20, true); cen.setUint16(8, 0x0800, true);
+    cen.setUint32(16, crc, true); cen.setUint32(20, dados.length, true); cen.setUint32(24, dados.length, true); cen.setUint16(28, nb.length, true); cen.setUint32(42, pos, true);
+    partes.push(new Uint8Array(loc.buffer), nb, dados); central.push(new Uint8Array(cen.buffer), nb);
+    pos += 30 + nb.length + dados.length;
+  }
+  const tamCentral = central.reduce((s, p) => s + p.length, 0), fim = new DataView(new ArrayBuffer(22));
+  fim.setUint32(0, 0x06054b50, true); fim.setUint16(8, arquivos.length, true); fim.setUint16(10, arquivos.length, true);
+  fim.setUint32(12, tamCentral, true); fim.setUint32(16, pos, true);
+  return new Blob([...partes, ...central, new Uint8Array(fim.buffer)]);
+}
+async function deszipar(buf) {
+  const v = new DataView(buf), u8 = new Uint8Array(buf), arquivos = {};
+  let e = buf.byteLength - 22;
+  while (e >= 0 && v.getUint32(e, true) != 0x06054b50) e--;
+  if (e < 0) throw new Error("zip");
+  let p = v.getUint32(e + 16, true);
+  for (let k = v.getUint16(e + 10, true); k > 0; k--) {
+    const metodo = v.getUint16(p + 10, true), tam = v.getUint32(p + 20, true);
+    const nl = v.getUint16(p + 28, true), el = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true), local = v.getUint32(p + 42, true);
+    const nome = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nl));
+    const ini = local + 30 + v.getUint16(local + 26, true) + v.getUint16(local + 28, true);
+    let dados = u8.subarray(ini, ini + tam);
+    if (metodo == 8) dados = new Uint8Array(await new Response(new Blob([dados]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+    arquivos[nome] = new TextDecoder().decode(dados);
+    p += 46 + nl + el + cl;
+  }
+  return arquivos;
+}
+
+/* --- Excel (.xlsx): uma planilha para cada aba do app --- */
+const xmlEsc = s => String(s).replace(/[<>&"]/g, ch => ({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[ch])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "");
+const colLetra = i => { let s = ""; i++; while (i > 0) { const r = (i - 1) % 26; s = String.fromCharCode(65 + r) + s; i = Math.floor((i - 1) / 26); } return s; };
+function planilhaXml(linhas) {
+  const larg = linhas[0].map((_, j) => Math.min(40, Math.max(12, ...linhas.map(l => String(l[j] ?? "").length + 2))));
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${larg.map((w, j) => `<col min="${j + 1}" max="${j + 1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>${linhas.map((l, i) => `<row r="${i + 1}">${l.map((x, j) => {
+    const ref = colLetra(j) + (i + 1), est = i == 0 ? ' s="1"' : typeof x == "number" ? ' s="2"' : "";
+    return typeof x == "number" ? `<c r="${ref}"${est}><v>${x}</v></c>` : `<c r="${ref}" t="inlineStr"${est}><is><t xml:space="preserve">${xmlEsc(x)}</t></is></c>`;
+  }).join("")}</row>`).join("")}</sheetData></worksheet>`;
+}
+function gerarExcel(d) {
+  const abas = TABELAS.map(([lista, titulo, campos]) => [titulo, [campos.map(c => c[1]), ...(d[lista] || []).map(item => campos.map(([k, , t]) => paraCelula(item[k], t)))]]);
+  return zipar([
+    ["[Content_Types].xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${abas.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`],
+    ["_rels/.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ["xl/workbook.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${abas.map(([t], i) => `<sheet name="${xmlEsc(t)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("")}</sheets></workbook>`],
+    ["xl/_rels/workbook.xml.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${abas.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("")}<Relationship Id="rId${abas.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+    ["xl/styles.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.00"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFB8F5D0"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
+    ...abas.map(([, linhas], i) => [`xl/worksheets/sheet${i + 1}.xml`, planilhaXml(linhas)])
+  ]);
+}
+async function lerExcel(buf) {
+  const z = await deszipar(buf), xml = s => new DOMParser().parseFromString(s, "application/xml");
+  const comuns = z["xl/sharedStrings.xml"] ? [...xml(z["xl/sharedStrings.xml"]).getElementsByTagName("si")].map(si => [...si.getElementsByTagName("t")].map(t => t.textContent).join("")) : [];
+  const rels = {};
+  [...xml(z["xl/_rels/workbook.xml.rels"] || "<x/>").getElementsByTagName("Relationship")].forEach(r => { rels[r.getAttribute("Id")] = r.getAttribute("Target").replace(/^\/?(xl\/)?/, "xl/"); });
+  const folhas = {};
+  for (const s of xml(z["xl/workbook.xml"] || "<x/>").getElementsByTagName("sheet")) {
+    const rid = s.getAttribute("r:id") || s.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id");
+    const doc = z[rels[rid]] && xml(z[rels[rid]]);
+    if (!doc) continue;
+    const linhas = [];
+    for (const row of doc.getElementsByTagName("row")) {
+      const l = [];
+      for (const cel of row.getElementsByTagName("c")) {
+        const col = (cel.getAttribute("r") || "").replace(/\d+/g, "").split("").reduce((a, ch) => a * 26 + ch.charCodeAt(0) - 64, 0) - 1;
+        const t = cel.getAttribute("t"), vEl = cel.getElementsByTagName("v")[0];
+        let val = t == "inlineStr" ? [...cel.getElementsByTagName("t")].map(x => x.textContent).join("") : vEl ? vEl.textContent : "";
+        if (t == "s") val = comuns[+val] ?? ""; else if (!t || t == "n") val = val === "" ? "" : +val;
+        l[col >= 0 ? col : l.length] = val;
+      }
+      linhas[(+row.getAttribute("r") || linhas.length + 1) - 1] = l;
+    }
+    folhas[normal(s.getAttribute("name"))] = linhas.filter(Boolean).map(l => Array.from(l, x => x ?? ""));
+  }
+  const d = vazio(); d.categorias = []; d.metas = [];
+  let achou = false;
+  for (const [lista, titulo, campos] of TABELAS) if (folhas[normal(titulo)]) { d[lista] = lerTabela(campos, folhas[normal(titulo)]); achou = true; }
+  if (!achou) throw new Error("planilha");
+  return ajustarImportado(d);
+}
+
+/* --- PDF: relatório para ler ou imprimir, com os dados anexados para importar --- */
+function gerarPdf(d) {
+  const W = 595, H = 842, M = 48, paginas = [];
+  let linhas = [];
+  const add = (txt, tam = 10, negrito = false, espaco = 0) => {
+    const max = Math.floor((W - 2 * M) / (tam * 0.5));
+    let resto = String(txt);
+    do { linhas.push({txt: resto.slice(0, max), tam, negrito, espaco}); resto = resto.slice(max); espaco = 0; } while (resto.length);
+  };
+  add("Controle de gastos", 18, true);
+  add(`Backup gerado em ${dataBR(hojeISO)}. Mês do resumo: ${mes.split("-").reverse().join("/")}.`, 10, false, 4);
+  add("Resumo", 13, true, 12);
+  [["Ainda pode gastar", c.calcular_livre()], ["Ganhos do mês", c.calcular_total()], ["Metas principais", c.calcular_reserva()],
+   ["Fixos + parcelas", c.calcular_fixos() + c.calcular_parcelas()], ["Já gasto nas categorias", c.calcular_gasto_categorias()]]
+    .forEach(([t, v]) => add(`${t}: ${brl(v)}`));
+  for (const [lista, titulo, campos] of TABELAS) {
+    add(titulo, 13, true, 12);
+    const itens = d[lista] || [];
+    if (!itens.length) add("Nada cadastrado.");
+    itens.forEach(item => add("- " + campos.filter(([k]) => k != "criado").map(([k, rot, t]) => `${rot}: ${t == "num" ? n(item[k]).toLocaleString("pt-BR", {minimumFractionDigits: 2, maximumFractionDigits: 2}) : paraCelula(item[k], t)}`).join("  |  ")));
+  }
+  add("Para restaurar: no app, aba Backup, Importar dados. Só PDFs gerados pelo app podem ser importados.", 9, false, 16);
+  let y = H - M, atual = [];
+  for (const l of linhas) {
+    const passo = l.tam * 1.45 + l.espaco;
+    if (y - passo < M) { paginas.push(atual); atual = []; y = H - M; }
+    y -= passo; atual.push({...l, y});
+  }
+  paginas.push(atual);
+  const win = s => s.replace(/[–—]/g, "-").replace(/[^\x20-\x7E\xA0-\xFF]/g, "?").replace(/[\\()]/g, "\\$&");
+  const objs = [];
+  const json = new TextEncoder().encode(JSON.stringify({...d, app: "controle-gastos", versao_app: VERSAO}));
+  objs[1] = `<< /Type /Catalog /Pages 2 0 R /Names << /EmbeddedFiles << /Names [(dados-controle-gastos.json) 6 0 R] >> >> >>`;
+  objs[3] = `<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>`;
+  objs[4] = `<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>`;
+  objs[5] = json;
+  objs[6] = `<< /Type /Filespec /F (dados-controle-gastos.json) /UF (dados-controle-gastos.json) /EF << /F 5 0 R >> >>`;
+  const kids = [];
+  paginas.forEach((pg, i) => {
+    const conteudo = pg.map(l => `BT /${l.negrito ? "F2" : "F1"} ${l.tam} Tf ${M} ${l.y.toFixed(1)} Td (${win(l.txt)}) Tj ET`).join("\n") + `\nBT /F1 8 Tf ${W - M - 40} 24 Td (${i + 1} de ${paginas.length}) Tj ET`;
+    const pid = 7 + i * 2;
+    objs[pid] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${pid + 1} 0 R >>`;
+    objs[pid + 1] = conteudo;
+    kids.push(`${pid} 0 R`);
+  });
+  objs[2] = `<< /Type /Pages /Kids [${kids.join(" ")}] /Count ${kids.length} >>`;
+  const partes = [], bytes = s => Uint8Array.from(s, ch => ch.charCodeAt(0) & 255);
+  let pos = 0;
+  const por = b => { partes.push(b); pos += b.length; };
+  const offs = [];
+  por(bytes("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n"));
+  for (let k = 1; k < objs.length; k++) {
+    offs[k] = pos;
+    const o = objs[k];
+    if (k == 5) { por(bytes(`5 0 obj\n<< /Type /EmbeddedFile /Subtype /application#2Fjson /Length ${o.length} >>\nstream\n`)); por(o); por(bytes("\nendstream\nendobj\n")); }
+    else if (k >= 7 && k % 2 == 0) { const b = bytes(o); por(bytes(`${k} 0 obj\n<< /Length ${b.length} >>\nstream\n`)); por(b); por(bytes("\nendstream\nendobj\n")); }
+    else por(bytes(`${k} 0 obj\n${o}\nendobj\n`));
+  }
+  const xref = pos;
+  por(bytes(`xref\n0 ${objs.length}\n0000000000 65535 f \n${offs.slice(1).map(o => String(o).padStart(10, "0") + " 00000 n \n").join("")}trailer\n<< /Size ${objs.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`));
+  return new Blob(partes, {type: "application/pdf"});
+}
+function lerPdf(buf) {
+  const u8 = new Uint8Array(buf), texto = Array.from(u8, b => String.fromCharCode(b)).join("");
+  const m = texto.match(/\/Subtype \/application#2Fjson \/Length (\d+) >>\r?\nstream\r?\n/);
+  if (!m) throw new Error("pdf");
+  const ini = m.index + m[0].length;
+  return lerJson(new TextDecoder().decode(u8.subarray(ini, ini + +m[1])));
+}
+function lerJson(txt) {
+  const novo = JSON.parse(txt);
+  if (!novo || !Array.isArray(novo.ganhos) || !Array.isArray(novo.categorias)) throw new Error("json");
+  delete novo.app; delete novo.versao_app;
+  return {...vazio(), ...novo};
+}
+
+function baixar(blob, nome) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = nome;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+const XLSX_TIPO = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+function exportar(formato) {
+  const nome = "controle-gastos-" + hojeISO;
+  if (formato == "excel") baixar(new Blob([gerarExcel(dados)], {type: XLSX_TIPO}), nome + ".xlsx");
+  if (formato == "modelo") { const v = vazio(); v.categorias = []; v.metas = []; baixar(new Blob([gerarExcel(v)], {type: XLSX_TIPO}), "controle-gastos-modelo.xlsx"); }
+  if (formato == "pdf") baixar(gerarPdf(dados), nome + ".pdf");
+  if (formato == "json") baixar(new Blob([JSON.stringify({...dados, app: "controle-gastos", versao_app: VERSAO}, null, 2)], {type: "application/json"}), nome + ".json");
+}
+async function importar(arquivo) {
+  let novo;
+  try {
+    const buf = await arquivo.arrayBuffer(), ini = new Uint8Array(buf.slice(0, 5));
+    if (ini[0] == 0x50 && ini[1] == 0x4B) novo = await lerExcel(buf);
+    else if (String.fromCharCode(...ini) == "%PDF-") novo = lerPdf(buf);
+    else novo = lerJson(new TextDecoder().decode(buf));
+  } catch (e) {
+    alert("Não consegui ler esse arquivo. Use um Excel no modelo do app, um PDF ou um JSON exportados pelo próprio app.");
+    return;
+  }
+  const qtd = TABELAS.reduce((s, [l]) => s + (novo[l] || []).length, 0);
+  if (!confirm(`O arquivo tem ${qtd} itens. Substituir TODOS os dados deste aparelho por eles?`)) return;
+  dados = {...novo, demo: false, sugestoes: null, config: {...CONFIG_PADRAO}};
+  salvar(); aviso = ""; location.hash = "ganhos"; render();
+  alert("Dados importados.");
+}
+
+/* instalação (Android e computador mostram o pedido; iPhone é pelo Safari) */
+let instalar = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); instalar = e; if (aba == "backup") render(); });
+
+$("painel").addEventListener("change", e => { if (e.target.id == "arquivo-backup" && e.target.files[0]) { importar(e.target.files[0]); e.target.value = ""; } });
+
 /* TUTORIAL: na primeira vez que a pessoa abre o app, um balão aponta para
    cada aba com uma frase. Fica guardado no aparelho que ele já foi visto. */
 const TUTORIAL = {
@@ -479,7 +772,7 @@ const TUTORIAL = {
   gastos: "Aqui você cria as categorias do dia a dia, como mercado e transporte, com um mínimo e um máximo para cada.",
   metas: "Aqui você define quanto quer guardar todo mês e seus objetivos menores.",
   estrategias: "Aqui o sistema sugere formas de economizar e de pagar as dívidas, a partir dos seus dados.",
-  ajustes: "Aqui você muda as regras das contas, faz backup dos seus dados e instala o app no aparelho."
+  backup: "Aqui você baixa seus dados em Excel, PDF ou JSON, importa dados e instala o app no aparelho."
 };
 const CHAVE_TUTORIAL = "controle-gastos-tutorial-visto";
 const tutorialVisto = () => { try { return localStorage.getItem(CHAVE_TUTORIAL) == "1"; } catch (e) { return true; } };
@@ -523,33 +816,7 @@ function tutorial(passo) {
   }, 120);
 }
 
-/* backup: um arquivo .json que a pessoa guarda e leva para outra versao */
-const VERSAO = "1";
-function exportarBackup() {
-  const blob = new Blob([JSON.stringify({...dados, app: "controle-gastos", versao_app: VERSAO}, null, 2)], {type: "application/json"});
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "controle-gastos-backup-" + hojeISO + ".json";
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-}
-$("painel").addEventListener("change", async e => {
-  if (e.target.id != "arquivo-backup" || !e.target.files[0]) return;
-  try {
-    const novo = JSON.parse(await e.target.files[0].text());
-    if (!novo || !Array.isArray(novo.ganhos) || !Array.isArray(novo.categorias)) throw 0;
-    if (!confirm("Substituir os dados deste aparelho pelos do backup?")) return;
-    delete novo.app; delete novo.versao_app;
-    dados = {...vazio(), ...novo, demo: false};
-    dados.config = {...CONFIG_PADRAO, ...(dados.config || {})};
-    salvar(); aviso = ""; location.hash = "ganhos"; render();
-    alert("Backup importado.");
-  } catch (err) { alert("Esse arquivo não parece ser um backup do Controle de gastos."); }
-});
-
-/* instalacao (Android e computador mostram o pedido; iPhone e pelo Safari) */
-let instalar = null;
-window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); instalar = e; if (aba == "ajustes") render(); });
+/* app instalavel: guarda os arquivos para abrir sem internet e recebe atualizacoes */
 if ("serviceWorker" in navigator && location.protocol != "file:") {
   const tinhaVersao = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.register("sw.js", {updateViaCache: "none"});
