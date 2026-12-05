@@ -192,7 +192,7 @@ const rot = (i, valor, lista) => sel("Rótulo", "rotulo", i, Math.max(0, Math.mi
 const tagRot = r => r > 0 ? `<span class="tag ${rc(r)}">${nomeRot(r)}</span>` : "";
 const rem = (lista, i) => `<button class="x" data-rem="${lista}" data-i="${i}" aria-label="Remover">×</button>`;
 const criado = x => `<div class="cri wide">Criado em ${dataBR(x.criado)}</div>`;
-const demo = () => dados.demo ? `<div class="demo"><span>Estes são dados de exemplo.</span><button class="ghost" id="zerar">Começar com os meus dados</button></div>` : "";
+const demo = () => dados.demo ? `<div class="demo"><span>Estes são dados de exemplo, para você ver como o sistema funciona. Remova os exemplos em cada aba (no ×) e adicione os seus. Este aviso some quando você adicionar o primeiro item seu.</span></div>` : "";
 const numIn = (nome, rotulo, extra = "") => `<label>${rotulo}<input name="${nome}" type="number" inputmode="decimal" min="0" step="0.01" ${extra}></label>`;
 
 const telas = {
@@ -331,7 +331,6 @@ $("painel").addEventListener("click", e => {
   const t = e.target.closest("button");
   if (!t) return;
   if (t.dataset.rem) { dados[t.dataset.rem].splice(+t.dataset.i, 1); salvar(); render(); }
-  if (t.id == "zerar") { dados = {...vazio(), config: dados.config}; salvar(); render(); }
   if (t.id == "padroes") { dados.config = {...CONFIG_PADRAO}; salvar(); render(); }
   if (t.id == "exportar") exportarBackup();
   if (t.id == "importar") $("arquivo-backup").click();
@@ -343,6 +342,7 @@ $("painel").addEventListener("submit", e => {
   if (!l) return;
   e.preventDefault();
   const v = Object.fromEntries(new FormData(f)), criado = hojeISO;
+  dados.demo = false;
   if (l == "ganhos") dados.ganhos.push({valor:n(v.valor), data:v.data, descricao:v.descricao, criado});
   if (l == "fixos") dados.fixos.push({descricao:v.descricao, estimado:n(v.estimado), gasto:0, criado});
   if (l == "dividas") dados.dividas.push({credor:v.credor, total:n(v.total), pago:0, parcela:n(v.parcela), juros:0, rotulo:0, criado});
