@@ -1339,13 +1339,18 @@ function tutorial(passo) {
 }
 
 
-/* app instalavel: guarda os arquivos para abrir sem internet e recebe atualizacoes */
+/* app instalavel: guarda os arquivos para abrir sem internet e recebe atualizacoes.
+   A pagina NUNCA recarrega sozinha: uma versao nova so aparece na proxima vez que o app for aberto. */
 if ("serviceWorker" in navigator && location.protocol != "file:") {
-  const tinhaVersao = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.register("sw.js", {updateViaCache: "none"});
-  let recarregou = false;
-  navigator.serviceWorker.addEventListener("controllerchange", () => { if (tinhaVersao && !recarregou) { recarregou = true; location.reload(); } });
 }
+/* pede ao navegador para nao apagar os dados do app sozinho (quando falta espaco, por exemplo).
+   Chrome, Edge, Samsung e Safari decidem em silencio; o Firefox mostraria um pedido de permissao,
+   entao nele nao pedimos. Nada e enviado para fora do aparelho. */
+try {
+  if (navigator.storage && navigator.storage.persist && !/firefox|fxios/i.test(navigator.userAgent))
+    navigator.storage.persisted().then(ja => ja || navigator.storage.persist()).catch(() => {});
+} catch (e) {}
 
 function iniciar(modulo) { c = modulo; lerAba(); if (!tutorialVisto()) setTimeout(() => tutorial(0), 300); }
 try {
