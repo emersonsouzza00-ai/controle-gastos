@@ -259,6 +259,29 @@ button.atalho{display:flex;justify-content:space-between;gap:10px;align-items:ce
 @keyframes piscar{30%{box-shadow:0 0 0 3px var(--caramelo),var(--sombra)}}
 @media(max-width:599px){.dados .dado b{font-size:15px}.tri-bloco{grid-template-columns:120px minmax(0,1fr)}.dias{height:110px;gap:2px}}
 
+/* ---------- selo de privacidade ---------- */
+.barra .ola-curta{margin-left:auto}
+button.selo{display:flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:99px;background:rgba(163,192,140,.16);color:var(--pos);font-size:13px;box-shadow:none;white-space:nowrap;flex:none}
+button.selo svg{width:16px;height:16px}
+.selo-fundo{position:fixed;inset:0;background:rgba(30,18,10,.6);z-index:80;animation:surge .2s both}
+.selo-caixa{position:fixed;z-index:90;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 28px));max-height:calc(100vh - 40px);overflow-y:auto;background:#5a402e;color:var(--ink);border-radius:24px;padding:22px 22px 18px;box-shadow:0 20px 50px rgba(20,12,6,.55)}
+.selo-caixa h3{font:700 22px/1.2 "Space Grotesk",sans-serif;margin:8px 0 10px}
+.selo-caixa p{margin:0 0 10px;font-size:16px}
+.selo-icone{width:46px;height:46px;border-radius:14px;background:var(--posbg);color:var(--pos);display:grid;place-items:center}.selo-icone svg{width:24px;height:24px}
+.selo-atencao{background:var(--negbg);border-radius:14px;padding:12px 14px;margin:4px 0 12px}
+.selo-atencao b{color:var(--neg)}.selo-atencao ul{margin:6px 0 0;padding-left:20px}
+.selo-botoes{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:6px}
+/* ---------- lembrete de backup ---------- */
+.lembrete-cartao{margin-top:14px;padding:14px;border-radius:16px;background:var(--card2);display:grid;gap:8px}
+.lembrete-cartao .note{margin:0}
+.lembrete-aviso{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:linear-gradient(135deg,rgba(223,162,100,.32),rgba(223,162,100,.14));border-radius:var(--raio);padding:14px 16px;margin-bottom:16px;box-shadow:var(--sombra)}
+.lembrete-aviso b{display:block;font-size:16px}.lembrete-aviso span{font-size:14px;color:var(--mut)}
+.lembrete-botoes{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:599px){.barra .ola-curta{display:none}.barra .selo{margin-left:auto}.barra-titulo{font-size:17px}}
+button.selo .curto{display:none}
+@media(max-width:599px){button.selo .longo{display:none}button.selo .curto{display:inline}}
+@media(max-width:340px){button.selo .curto{display:none}button.selo{padding:0 10px;min-width:44px;justify-content:center}}
+
 /* ---------- celular: 1 coluna, menu desliza da lateral ---------- */
 @media(max-width:899px){
   .lateral{transform:translateX(-105%);width:min(280px,82vw)}
@@ -316,6 +339,7 @@ button.atalho{display:flex;justify-content:space-between;gap:10px;align-items:ce
     <button class="ico" id="abrir-menu" aria-label="Abrir menu" aria-controls="lateral" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <span class="barra-titulo" id="barra-titulo">Controle de gastos</span>
     <span class="ola-curta" id="ola-curta"></span>
+    <button class="selo" id="selo" aria-label="Seus dados ficam só neste aparelho. Toque para saber mais"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="longo">Dados só no seu aparelho</span><span class="curto">Só no aparelho</span></button>
   </header>
   <div class="miolo">
     <main id="painel"><p class="note">Carregando o módulo em C…</p></main>
@@ -626,6 +650,66 @@ $("painel").addEventListener("pointerout", e => { const d = e.target.closest(".d
 $("painel").addEventListener("focusin", e => { const d = e.target.closest(".disco"); if (d) focarPilha(d.dataset.p); });
 $("painel").addEventListener("change", e => { if (e.target.id == "mes") { mes = e.target.value || mesAtual; render(); } });
 
+/* ---------- SELO: explica, em palavras simples, onde os dados ficam ---------- */
+function abrirSelo() {
+  fecharSelo();
+  const fundo = document.createElement("div"); fundo.className = "selo-fundo"; fundo.onclick = fecharSelo;
+  const caixa = document.createElement("div"); caixa.className = "selo-caixa"; caixa.setAttribute("role", "dialog"); caixa.setAttribute("aria-modal", "true"); caixa.setAttribute("aria-labelledby", "selo-tit");
+  caixa.innerHTML = `<div class="selo-icone">${CADEADO}</div>
+    <h3 id="selo-tit">Seus dados ficam só com você</h3>
+    <p>Nada do que você anota fica guardado no link. Fica tudo guardado <b>no próprio aparelho</b>, dentro do navegador onde você abre o app: o Chrome, o Safari do iPhone ou o app instalado na tela de início.</p>
+    <p>Ninguém mais vê seus números. Nem quem criou o app.</p>
+    <p>O app <b>funciona sem internet</b>, até no <b>modo avião</b>. Como nada sai do seu aparelho, ninguém consegue espiar de longe.</p>
+    <div class="selo-atencao"><b>Atenção:</b> por isso você perde tudo se
+      <ul><li>limpar os dados do navegador,</li><li>desinstalar o app,</li><li>resetar ou trocar de celular.</li></ul></div>
+    <p>Para não perder nada, baixe uma cópia dos seus dados de vez em quando, na seção Backup.</p>
+    <div class="selo-botoes"><button class="ghost" id="selo-ok">Entendi</button><button id="selo-backup">Ir para o Backup</button></div>`;
+  document.body.append(fundo, caixa);
+  $("selo-ok").onclick = fecharSelo;
+  $("selo-backup").onclick = () => { fecharSelo(); location.hash = "backup"; };
+  $("selo-ok").focus();
+}
+function fecharSelo() { document.querySelectorAll(".selo-fundo,.selo-caixa").forEach(el => el.remove()); }
+const CADEADO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+$("selo").addEventListener("click", abrirSelo);
+document.addEventListener("keydown", e => { if (e.key == "Escape") fecharSelo(); });
+
+/* ---------- LEMBRETE DE BACKUP: só um aviso dentro do app, nada é enviado a lugar nenhum ----------
+   Guarda no aparelho: de quantos em quantos meses lembrar, a data do último backup e o "lembrar depois". */
+const CHAVE_LEMBRETE = "controle-gastos-lembrete";
+let lembrete = {meses: 0, ultimo: "", base: "", adiado: ""};
+try { lembrete = {...lembrete, ...JSON.parse(localStorage.getItem(CHAVE_LEMBRETE) || "{}")}; } catch (e) {}
+const salvarLembrete = () => { try { localStorage.setItem(CHAVE_LEMBRETE, JSON.stringify(lembrete)); } catch (e) {} };
+const somarMeses = (iso, m) => { const [a, b, d] = iso.split("-").map(Number), x = new Date(a, b - 1 + m, 1), fim = new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate();
+  return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(Math.min(d, fim)).padStart(2, "0"); };
+const proximoLembrete = () => lembrete.meses ? somarMeses(lembrete.ultimo || lembrete.base || hojeISO, lembrete.meses) : "";
+const lembreteVencido = () => { const p = proximoLembrete(); return p && hojeISO >= p && !(lembrete.adiado && hojeISO < lembrete.adiado); };
+function avisoBackup() {
+  if (!lembreteVencido() || aba == "backup") return "";
+  const desde = lembrete.ultimo ? `Seu último backup foi em ${dataBR(lembrete.ultimo)}.` : "Você ainda não baixou nenhuma cópia dos seus dados.";
+  return `<div class="lembrete-aviso" role="status"><div><b>Hora de fazer o backup</b><span>${desde} Baixe uma cópia para não perder nada.</span></div>
+    <div class="lembrete-botoes"><button data-lembrete="ir">Fazer agora</button><button class="ghost" data-lembrete="depois">Lembrar em 7 dias</button></div></div>`;
+}
+function cartaoLembrete() {
+  const opcoes = [[0, "Não lembrar"], ...Array.from({length: 12}, (_, i) => [i + 1, i == 0 ? "A cada 1 mês" : `A cada ${i + 1} meses`])];
+  const prox = proximoLembrete();
+  return `<div class="lembrete-cartao"><label>Me lembrar de fazer backup<select id="lembrete-meses">${opcoes.map(([v, t]) => `<option value="${v}" ${v == lembrete.meses ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+    <p class="note">${lembrete.ultimo ? `Último backup: <b>${dataBR(lembrete.ultimo)}</b>. ` : "Nenhum backup baixado ainda. "}${prox ? `Próximo lembrete: <b>${dataBR(prox)}</b>.` : ""}
+    O app não faz backup sozinho: ele só mostra um aviso aqui dentro quando chegar a hora.</p></div>`;
+}
+$("painel").addEventListener("change", e => {
+  if (e.target.id != "lembrete-meses") return;
+  lembrete.meses = +e.target.value; lembrete.base = hojeISO; lembrete.adiado = ""; salvarLembrete(); render();
+});
+$("painel").addEventListener("click", e => {
+  const exp = e.target.closest("[data-exp]");
+  if (exp && exp.dataset.exp != "modelo") { lembrete.ultimo = hojeISO; lembrete.adiado = ""; salvarLembrete(); setTimeout(render, 400); }
+  const l = e.target.closest("[data-lembrete]");
+  if (l && l.dataset.lembrete == "ir") location.hash = "backup";
+  if (l && l.dataset.lembrete == "depois") { lembrete.adiado = somarDiasISO(hojeISO, 7); salvarLembrete(); render(); }
+});
+const somarDiasISO = (iso, d) => { const [a, b, c2] = iso.split("-").map(Number), x = new Date(a, b - 1, c2 + d); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); };
+
 /* pedaços de formulário reutilizados nas abas */
 const inp = (rot, campo, i, valor, lista, tipo = "number", cls = "") => `<label class="${cls}">${rot}<input type="${tipo}" ${tipo == "number" ? 'inputmode="decimal" min="0" step="0.01"' : ""} data-l="${lista}" data-i="${i}" data-c="${campo}" value="${esc(valor)}"></label>`;
 const sel = (rot, campo, i, valor, lista, opcoes, num = true) => `<label>${rot}<select data-l="${lista}" data-i="${i}" data-c="${campo}" ${num ? 'data-num="1"' : ""}>${opcoes.map(([v, t]) => `<option value="${esc(v)}" ${v == valor ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
@@ -679,7 +763,7 @@ const telas = {
     return `<h2>Backup</h2><p class="sub">Seus dados ficam só neste aparelho. Ninguém mais tem acesso, nem quem criou o app. Baixe uma cópia de vez em quando e use-a para levar seus dados para outro aparelho ou para uma versão nova do app.</p>
     <div class="backup-grade"><div class="card"><h3>Baixar meus dados</h3><p class="note">Escolha o formato. Os três podem ser importados de volta.</p>
       <div class="botoes-linha"><button data-exp="excel">Excel (.xlsx)</button><button data-exp="pdf">PDF</button><button data-exp="json">JSON</button></div>
-      <p class="note">Excel: uma planilha por aba, fácil de ver e editar. PDF: relatório para ler ou imprimir. JSON: cópia exata, ideal para trocar de versão.</p></div>
+      <p class="note">Excel: uma planilha por aba, fácil de ver e editar. PDF: relatório para ler ou imprimir. JSON: cópia exata, ideal para trocar de versão.</p>${cartaoLembrete()}</div>
     <div class="card"><h3>Importar dados</h3><p class="note">Escolha um arquivo Excel, PDF ou JSON. O sistema lê os dados e refaz todas as contas. Os dados atuais deste aparelho são substituídos (o app pergunta antes).</p>
       <button id="importar">Escolher arquivo</button><input type="file" id="arquivo-backup" accept=".xlsx,.pdf,.json,application/json,application/pdf" hidden>
       <p class="note">Quer preencher do zero no Excel? Baixe a <button class="link" data-exp="modelo">planilha modelo vazia</button>, preencha uma linha por item e importe. PDF: só os gerados pelo próprio app.</p></div>
@@ -773,7 +857,7 @@ function render() {
   topo();
   $("abas").innerHTML = ABAS.map(([id, t]) => `<a href="#${id}" title="${t}" class="${id == aba ? "on" : ""}" ${id == aba ? 'aria-current="page"' : ""}>${icone(id)}<span>${t}</span></a>`).join("");
   $("barra-titulo").textContent = ABAS.find(a => a[0] == aba)[1];
-  $("painel").innerHTML = cabecalho() + telas[aba]();
+  $("painel").innerHTML = avisoBackup() + cabecalho() + telas[aba]();
   animarEntrada();
 }
 
